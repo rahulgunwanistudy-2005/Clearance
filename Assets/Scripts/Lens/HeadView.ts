@@ -1,5 +1,6 @@
 import { Button } from "UIKit.lspkg/Scripts/Components/Button/Button";
 import { ButtonId } from "../Core/card";
+import { LADDERS_CM } from "../Core/constants";
 import { Frame } from "../Core/engine";
 import { CodeMesh, chevronMesh, discMesh } from "./Meshes";
 import { AMBER, RED, WHITE } from "./Tokens";
@@ -11,7 +12,10 @@ const ARROW_RADIUS = 14;
 
 function label(id: ButtonId, f: Frame): string {
   if (id === "undo") return "Undo";
-  if (id === "ladder") return `${Math.round(f.ladderCm / 100)} m ladder`;
+  if (id === "ladder") {
+    const next = LADDERS_CM[(LADDERS_CM.indexOf(f.ladderCm) + 1) % LADDERS_CM.length];
+    return `Use ${Math.round(next / 100)} m ladder`;
+  }
   if (id === "carry") return "Carry ladder";
   if (id === "tip") return "What if it tips?";
   return "More";
