@@ -36,3 +36,9 @@ declare module "Leaf.lspkg/Utils/common/Expect" {
   interface Checks { toBe(v: unknown): void; toBeGreaterThan(v: number): void; toBeLessThan(v: number): void; toBeTruthy(): void; toBeFalsy(): void; toBeCloseTo(v: number, d?: number): void }
   export function expect(v: unknown): Checks & { not: Checks };
 }
+declare module "Leaf.lspkg/Interactors/InteractableUtils" {
+  export function findInteractableByName(name: string): unknown;
+}
+declare module "Leaf.lspkg/Interactors/interactor/DefaultLeafInteractor" {
+  export class DefaultLeafInteractor { trigger(target: unknown): Promise<void> }
+}
