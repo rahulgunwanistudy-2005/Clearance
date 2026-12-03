@@ -29,3 +29,16 @@ Newest at the bottom. Each line says what was decided and why.
 - **D20. Rejection words.** The spec gives exact words for two messages. The others are written in `Core/measure.ts` and tested word for word.
 - **D21. Added Core files.** `constants.ts`, `wire.ts` and `card.ts` are not in the spec's list. They hold shared settings, the wire polyline and the card text.
 - **D22. Tip time.** The slowest amber contact found was 3.03 s (10 m ladder, outer edge). The "sparks within 3 s" criterion holds for the 8 m case but not at that extreme. The physics was left as it is.
+
+## 2026-12-03, Phases 3 to 7 without Lens Studio
+
+- **D23. Hum pitch.** Lens Studio's AudioComponent has no pitch setting (checked in its public docs). The hum is two loops, at pitch 1.0 and 1.5, blended by the engine's pitch value.
+- **D24. What the LEAF tests read from the stand-in.** They read the wire's position to turn the head toward it, as a person's eyes would, and to grade. The engine still receives only head rays.
+- **D25. CARD scenario.** Added to the planned seven. It presses the ladder button and checks that the press does not count as a measuring pinch.
+- **D26. Dry run.** The Lens code and the scenarios run in Node against a small fake of Lens Studio (`tools/fake-lens/`). It finds coding mistakes. It is not LEAF and is never reported as LEAF.
+- **D27. Type stubs.** `tools/lens-types/` is a hand-written list of the Lens members used, taken from public docs and samples. Replace it with the real typings once Lens Studio is installed.
+- **D28. Memory per frame.** A profile found about 4,900 bytes allocated per engine step, from passing 12 numbers to a function 63 times. The maths moved inside the loop. No result changed.
+- **D29. First band rebuild.** The very first rebuild in a fresh Node process takes 3.5 to 6 ms, over the 2 ms budget. Every later one is well under. The budget was not changed. The first rebuild happens once, with the fit, when the sleeve appears.
+- **D30. Ladder button words.** The button says what a press will do ("Use 10 m ladder"). The card line already says the ladder in use.
+- **D31. Ladder prop.** The stand-in ladder is drawn but cannot be grabbed. Carry starts from the button, which the build prompt allows.
+- **D32. Sparks.** Built from code as a simple mesh, not VFX Graph. This is second in the cut order. Contact time and place come from the engine.
