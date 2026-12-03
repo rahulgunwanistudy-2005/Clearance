@@ -15,9 +15,11 @@ export default defineConfig({
     passWithNoTests: true,
     testTimeout: 120000,
     coverage: {
-      provider: "v8",
+      // The v8 provider, given by path because vitest looks for it under the repo root.
+      provider: "custom",
+      customProviderModule: fileURLToPath(new URL("./node_modules/@vitest/coverage-v8/dist/index.js", import.meta.url)),
       all: true,
-      include: ["Assets/Scripts/Core/**/*.ts"],
+      include: ["**/Core/**"],
       exclude: ["**/*.test.ts"],
       reportsDirectory: "tools/coverage",
       reporter: ["text", "json-summary"],
