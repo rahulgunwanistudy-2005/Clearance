@@ -9,7 +9,11 @@ export default defineConfig({
   cacheDir: "tools/node_modules/.vite",
   // Core is plain TypeScript, so use fixed settings rather than any tsconfig
   // Lens Studio may generate at the project root.
-  esbuild: { tsconfigRaw: { compilerOptions: { target: "es2021" } } },
+  esbuild: { tsconfigRaw: { compilerOptions: { target: "es2021", experimentalDecorators: true } } },
+  // Lens packages exist only inside Lens Studio. The dry run uses a small fake instead.
+  resolve: {
+    alias: [{ find: /^(InteractionKit|UIKit|Leaf)\.lspkg\/.*$/, replacement: fileURLToPath(new URL("./fake-lens/packages.ts", import.meta.url)) }],
+  },
   test: {
     include: ["tools/test/**/*.test.ts", "Assets/Scripts/Core/**/*.test.ts"],
     passWithNoTests: true,

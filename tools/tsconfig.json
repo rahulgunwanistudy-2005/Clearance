@@ -9,5 +9,6 @@
     "lib": ["ES2021"],
     "types": ["node"]
   },
+  "exclude": ["test/lens-dry-run.test.ts"],
   "include": ["../Assets/Scripts/Core/**/*.ts", "test/**/*.ts", "eval/**/*.ts", "headless/**/*.ts"]
 }
