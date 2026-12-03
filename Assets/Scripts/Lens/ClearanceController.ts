@@ -1,0 +1,161 @@
+import { ClearanceEngine, Frame, Pose } from "../Core/engine";
+import { Ray } from "../Core/rays";
+import { v3 } from "../Core/vec";
+import { HeadView } from "./HeadView";
+import { CodeMesh } from "./Meshes";
+import { PinchInput } from "./PinchInput";
+import { SoundView } from "./SoundView";
+import { TipView } from "./TipView";
+import { WorldView } from "./WorldView";
+
+const REACH_CM = 6000;
+
+/** Reads the head, feeds the engine, hands the result to the views. Holds no geometry. */
+@component
+export class ClearanceController extends BaseScriptComponent {
+  @input
+  @hint("The main camera object")
+  cameraObject!: SceneObject;
+  @input
+  @hint("Unlit, additive, two-sided material with a Base Color")
+  lineMaterial!: Material;
+  @input
+  @hint("Floor height in the preview, cm. On the glasses the first World Query hit replaces it")
+  floorY: number = -160;
+  @input
+  @hint("Text size. Tune until capitals are at least 2.2 cm tall at 0.8 m")
+  textSize: number = 60;
+  @input humLow!: AudioTrackAsset;
+  @input humHigh!: AudioTrackAsset;
+  @input crackle!: AudioTrackAsset;
+  @input thud!: AudioTrackAsset;
+  @input chime!: AudioTrackAsset;
+
+  /** Read by LEAF tests. */
+  pinchCount = 0;
+  /** Which route placed each pole base: "floor plane" or "World Query". */
+  readonly basePaths: string[] = [];
+
+  private engine!: ClearanceEngine;
+  private world!: WorldView;
+  private head!: HeadView;
+  private tip!: TipView;
+  private sound!: SoundView;
+  private pinches!: PinchInput;
+  private hitTest: HitTestSession | null = null;
+  private override: { pos: vec3; rot: quat } | null = null;
+  private readonly pose: Pose = { pos: v3(), rot: { x: 0, y: 0, z: 0, w: 1 } };
+  private pos = new vec3(0, 0, 0);
+  private rot = quat.quatIdentity();
+
+  onAwake(): void {
+    this.createEvent("OnStartEvent").bind(() => this.begin());
+  }
+
+  get lastFrame(): Frame {
+    return this.engine.frame;
+  }
+  get sleeveObject(): SceneObject {
+    return this.world.sleeve.object;
+  }
+  get bandMeshes(): { red: CodeMesh; amber: CodeMesh } {
+    return this.world.bands;
+  }
+  get hum(): { gain: number; pitch: number } {
+    return this.sound.hum;
+  }
+  get cardText(): string {
+    return this.head.line.text;
+  }
+  get sparksVisible(): boolean {
+    return this.tip.sparks.object.enabled;
+  }
+  get commands(): ClearanceEngine {
+    return this.engine;
+  }
+
+  setPoseOverride(pos: vec3, rot: quat): void {
+    this.override = { pos, rot };
+    this.readPose();
+  }
+
+  clearPoseOverride(): void {
+    this.override = null;
+  }
+
+  /** A pinch along the current view. Tests call this; hands reach it through PinchInput. */
+  pinchNow(): void {
+    this.pinchCount++;
+    const f = this.rot.multiplyVec3(new vec3(0, 0, -1));
+    const ray: Ray = { o: v3(this.pos.x, this.pos.y, this.pos.z), d: v3(f.x, f.y, f.z) };
+    const phase = this.engine.frame.phase;
+    const wantsBase = phase === "poleA" || phase === "poleB";
+    if (!wantsBase || this.override !== null || this.hitTest === null) {
+      if (this.engine.pinch(ray) && wantsBase) this.note("floor plane");
+      return;
+    }
+    const end = new vec3(this.pos.x + f.x * REACH_CM, this.pos.y + f.y * REACH_CM, this.pos.z + f.z * REACH_CM);
+    this.hitTest.hitTest(this.pos, end, (hit) => {
+      if (hit === null) {
+        if (this.engine.pinch(ray)) this.note("floor plane");
+        return;
+      }
+      if (phase === "poleA") this.engine.setFloor(hit.position.y);
+      if (this.engine.pinch(ray, v3(hit.position.x, hit.position.y, hit.position.z))) this.note("World Query");
+    });
+  }
+
+  private note(path: string): void {
+    this.basePaths.push(path);
+    print("Clearance: pole base from " + path);
+  }
+
+  private begin(): void {
+    const root = this.getSceneObject();
+    this.engine = new ClearanceEngine(this.floorY);
+    this.world = new WorldView(root, this.lineMaterial);
+    this.head = new HeadView(root, this.lineMaterial, this.textSize, (id) => this.engine.press(id));
+    this.tip = new TipView(root, this.lineMaterial);
+    this.sound = new SoundView(root, this.humLow, this.humHigh, this.crackle, this.thud, this.chime);
+    this.pinches = new PinchInput();
+    if (!global.deviceInfoSystem.isEditor()) this.startWorldQuery();
+    this.createEvent("UpdateEvent").bind(() => this.tick());
+  }
+
+  private startWorldQuery(): void {
+    const module = require("LensStudio:WorldQueryModule") as WorldQueryModule;
+    const options = HitTestSessionOptions.create();
+    options.filter = true;
+    this.hitTest = module.createHitTestSessionWithOptions(options);
+  }
+
+  private readPose(): void {
+    if (this.override) {
+      this.pos = this.override.pos;
+      this.rot = this.override.rot;
+    } else {
+      const t = this.cameraObject.getTransform();
+      this.pos = t.getWorldPosition();
+      this.rot = t.getWorldRotation();
+    }
+    const p = this.pose;
+    p.pos.x = this.pos.x;
+    p.pos.y = this.pos.y;
+    p.pos.z = this.pos.z;
+    p.rot.x = this.rot.x;
+    p.rot.y = this.rot.y;
+    p.rot.z = this.rot.z;
+    p.rot.w = this.rot.w;
+  }
+
+  private tick(): void {
+    const dt = getDeltaTime();
+    this.readPose();
+    if (this.pinches.update(getTime())) this.pinchNow();
+    const f = this.engine.step(this.pose, dt);
+    this.world.render(f, dt);
+    this.head.render(f, this.pos, this.rot, dt);
+    this.tip.render(f, dt);
+    this.sound.render(f);
+  }
+}
