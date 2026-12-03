@@ -1,0 +1,112 @@
+// Speed and memory of the core in Node. This says nothing about frame time on the glasses.
+import { writeFileSync } from "node:fs";
+import inspector from "node:inspector";
+import { fileURLToPath } from "node:url";
+import { makeBands, stripMeshes } from "../../Assets/Scripts/Core/bands";
+import { defaultConfig } from "../../Assets/Scripts/Core/constants";
+import { ClearanceEngine, Pose } from "../../Assets/Scripts/Core/engine";
+import { sleeveMesh } from "../../Assets/Scripts/Core/sleeve";
+import { v3 } from "../../Assets/Scripts/Core/vec";
+import { EYE, TrueWire, measure, rayTo, sagWire } from "../test/helpers";
+
+const cfg = defaultConfig();
+const wire = new TrueWire(v3(-1750, 0, -400), v3(1750, 0, -400), 690, 18000);
+
+interface Row { median: number; p95: number; worst: number }
+function time(runs: number, fn: () => void): Row {
+  const t: number[] = [];
+  for (let i = 0; i < runs; i++) {
+    const a = performance.now();
+    fn();
+    t.push(performance.now() - a);
+  }
+  t.sort((p, q) => p - q);
+  return { median: t[runs >> 1], p95: t[Math.floor(runs * 0.95)], worst: t[runs - 1] };
+}
+
+// Timed before anything else has run, so the code is not warmed up yet.
+const bands = makeBands();
+const coldWire = sagWire(3500, 690, 18000);
+const cold = time(1, () => stripMeshes(bands, coldWire, 800, 403, cfg.stations));
+
+const eng = new ClearanceEngine(0, cfg);
+measure(eng, wire, [0.1, 0.3, 0.5, 0.7, 0.9]);
+const f = eng.frame;
+
+let L = 600;
+const rebuild = time(1000, () => {
+  L = L === 600 ? 800 : L === 800 ? 1000 : 600;
+  stripMeshes(bands, f.wire, L, f.sleeveR, cfg.stations);
+});
+const sleeve = time(200, () => void sleeveMesh(f.wire, f.sleeveR));
+// The fifth sighting runs the fit, the Monte Carlo and the band rebuild.
+const fifth = time(200, () => {
+  eng.undo();
+  const t = wire.at(wire.S * 0.9);
+  eng.pinch(rayTo(v3(t.x, EYE, t.z + 600), t));
+});
+
+const pose: Pose = { pos: v3(0, EYE, 0), rot: { x: 0, y: 0, z: 0, w: 1 } };
+const step = time(100000, () => void eng.step(pose, 1 / 60));
+
+/** Bytes allocated per step, sampled by V8's heap profiler. Counts garbage already collected. */
+function bytesPerStep(frames: number, carry: boolean): number {
+  eng.setCarry(carry);
+  for (let i = 0; i < 200000; i++) eng.step(pose, 1 / 60);
+  const session = new inspector.Session();
+  session.connect();
+  let bytes = 0;
+  session.post("HeapProfiler.startSampling", {
+    samplingInterval: 64, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true,
+  } as inspector.HeapProfiler.StartSamplingParameterType);
+  for (let i = 0; i < frames; i++) {
+    pose.pos.x = (i % 7) * 0.001;
+    eng.step(pose, 1 / 60);
+  }
+  session.post("HeapProfiler.stopSampling", (_e, r) => {
+    const add = (n: inspector.HeapProfiler.SamplingHeapProfileNode): void => {
+      if (n.callFrame.url.includes("/Core/")) bytes += n.selfSize;
+      n.children.forEach(add);
+    };
+    add(r.profile.head);
+  });
+  session.disconnect();
+  return bytes / frames;
+}
+pose.pos.z = 100;
+const still = bytesPerStep(100000, false);
+const carrying = bytesPerStep(100000, true);
+
+const ms = (r: Row): string => `${r.median.toFixed(3)} | ${r.p95.toFixed(3)} | ${r.worst.toFixed(2)}`;
+const md = `# Performance
+
+Numbers from \`npm run bench\` in \`tools/\`, Node ${process.version}, ${process.platform} ${process.arch}. All times in milliseconds.
+
+**Frame time in Lens Studio and on the glasses has not been measured.** Lens Studio was not installed on the build machine.
+
+| Work | When it runs | Median | 95th percentile | Worst | Budget |
+|---|---|---|---|---|---|
+| Engine step | every frame | ${ms(step)} | none set |
+| Band rebuild (after the first) | ladder or wire changes | ${ms(rebuild)} | 2 |
+| Band rebuild, first ever (one run) | once | ${ms(cold)} | 2 |
+| Fifth sighting: fit, Monte Carlo and bands | once per sighting | ${ms(fifth)} | 50 |
+| Sleeve mesh data | once per measurement | ${ms(sleeve)} | none set |
+
+## Memory per frame
+
+Bytes allocated inside \`Core/\` per engine step, sampled by Node's heap profiler over 100,000 steps:
+
+- Ready, card showing: ${still.toFixed(0)} bytes
+- Carrying the ladder: ${carrying.toFixed(0)} bytes
+
+The code makes no objects or arrays per frame. What is left is JavaScript storing a few decimal numbers on the heap. Before \`segPolyline\` was rewritten on 2026-12-03 the same test gave about 4,900 bytes per step. Other JavaScript engines, including the one in Lens Studio, may behave differently.
+
+The views do allocate each frame: Lens Studio's transforms take new vectors. The zero-allocation rule covers \`Core/\` only.
+
+## Not done
+
+- No trace in Lens Studio or on the glasses.
+- Variable Rate Shading was not tried. It is first in the cut order.
+`;
+writeFileSync(fileURLToPath(new URL("../../docs/PERF.md", import.meta.url)), md);
+console.log(md);
