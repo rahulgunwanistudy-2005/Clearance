@@ -6,11 +6,12 @@
   "scripts": {
     "test": "vitest run",
     "coverage": "vitest run --coverage",
-    "eval": "tsx eval/accuracy.ts",
+    "eval": "tsx eval/accuracy.ts && tsx eval/plot.ts",
     "bench": "node --expose-gc --import tsx eval/bench.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
+    "@resvg/resvg-js": "^2.6.2",
     "@types/node": "^22.20.7",
     "@vitest/coverage-v8": "^2.1.9",
     "fast-check": "^4.11.0",
