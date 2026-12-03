@@ -11,3 +11,4 @@ This log records each CLAD agent or skill used: what was asked, what it made, an
 | Date | Work | How it was checked |
 |---|---|---|
 | 2026-12-03 | Tooling: vitest, coverage, tsx, fast-check | `npm test` runs an empty suite |
+| 2026-12-03 | Core engine, G1 | 120 tests pass, 99.76% line coverage on Core, eval written |
