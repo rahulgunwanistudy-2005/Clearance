@@ -1,3 +1,5 @@
+@AGENTS.md
+
 # Clearance project rules
 
 - Product contract: `devpost/design-brief.md` (written by plan-lens; not created yet). Engineering contract: `docs/kit/ENGINE_SPEC.md`. Citable facts: `docs/kit/EVIDENCE.md` only.

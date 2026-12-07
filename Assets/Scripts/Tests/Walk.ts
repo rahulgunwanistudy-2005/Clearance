@@ -7,6 +7,12 @@ import { StandInWire } from "../StandIn/StandInWire";
 
 const EYE = 160;
 
+function need(name: string): SceneObject {
+  const o = findSceneObjectByName(name);
+  if (!o) throw new Error("Scene object not found: " + name);
+  return o;
+}
+
 /**
  * Drives the Lens by moving the head and pinching. The stand-in is used two ways only:
  * to turn the head toward the wire, as a person's eyes would, and to grade the result.
@@ -16,8 +22,8 @@ export class Walk {
   readonly truth: StandInWire;
 
   constructor() {
-    this.lens = findSceneObjectByName("Clearance").getComponent(ClearanceController.getTypeName()) as ClearanceController;
-    this.truth = findSceneObjectByName("StandIn").getComponent(StandInWire.getTypeName()) as StandInWire;
+    this.lens = need("Clearance").getComponent(ClearanceController.getTypeName()) as ClearanceController;
+    this.truth = need("StandIn").getComponent(StandInWire.getTypeName()) as StandInWire;
   }
 
   get frame(): Frame {

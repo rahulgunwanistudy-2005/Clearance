@@ -17,6 +17,7 @@ export class CardScenario extends Scenario {
       const pinches = w.lens.pinchCount;
       const button = findInteractableByName("CardButton0");
       expect(button).toBeTruthy();
+      if (!button) throw new Error("CardButton0 not found");
       await new DefaultLeafInteractor().trigger(button);
       await nextFrame();
       print("CARD ladder after press, cm: " + w.frame.ladderCm);

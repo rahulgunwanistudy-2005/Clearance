@@ -1,7 +1,47 @@
+# Shipped by Lens Studio
+
+# The lines below are automatically generated and updated by Lens Studio.
+# Please do not modify them manually, as changes will be overwritten each time!
+# If you want to make changes to this file, please put them either above or below this section.
+
+Cache/**
+PluginsUserPreferences/**
+Support/**
+BackUp/**
+Workspaces/**
+.vscode/**
+/jsconfig.json
+/tsconfig.json
+.DS_Store
+/spk_debug_key.pem
+*.lock
+
+# Shipped by Lens Studio
+# Lens Studio generated or local
 Cache/
+Support/
 Workspaces/
 PluginsUserPreferences/
+*.esproj.*.lock
+.clad/
+.codex/
+.cursor/
+.vscode/
+.claude/
+# BEGIN Lens Studio managed Agents-Docs block
+.mcp.json
+.cursor/mcp.json
+.vscode/mcp.json
+.codex/config.toml
+.claude/settings.local.json
+ls-live-instance.json
+ls-live-instance.json.tmp
+# END Lens Studio managed Agents-Docs block
+# tools
 node_modules/
 tools/coverage/
 .DS_Store
 capture/
+# Lens Studio ships a .gitattributes that sends Assets/ and Packages/ through Git LFS.
+# This repo does not use LFS (D34), so it stays out.
+.gitattributes
