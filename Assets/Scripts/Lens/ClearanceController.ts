@@ -1,3 +1,4 @@
+import { ButtonId } from "../Core/card";
 import { ClearanceEngine, Frame, Pose } from "../Core/engine";
 import { Ray } from "../Core/rays";
 import { v3 } from "../Core/vec";
@@ -110,6 +111,16 @@ export class ClearanceController extends BaseScriptComponent {
       if (phase === "poleA") this.engine.setFloor(hit.position.y);
       if (this.engine.pinch(ray, v3(hit.position.x, hit.position.y, hit.position.z))) this.note("World Query");
     });
+  }
+
+  /**
+   * Presses a card button the way a hand would, with the button's press mark. The demo director
+   * uses it. False if that button is not on the card.
+   */
+  pressCard(id: ButtonId): boolean {
+    if (this.head.buttonAt(id) === null) return false;
+    this.engine.press(id);
+    return true;
   }
 
   private note(path: string): void {

@@ -1,0 +1,15 @@
+[
+ {"t0":0,"t1":5.6,"kicker":"THE STREET","title":"A power line across a street","body":"Two poles, one line about 7 m up. A painter with an 8 m ladder needs to know where it can stand.","color":"white"},
+ {"t0":5.6,"t1":20.7,"kicker":"MEASURE, 1 OF 2","title":"Pinch at the foot of each pole","body":"Look where the pole meets the ground and pinch. The dots on the card count the five pinches.","color":"white"},
+ {"t0":20.7,"t1":30.3,"kicker":"MEASURE, 2 OF 2","title":"Look at the wire and pinch, three times","body":"The Lens never sees the wire. It only knows where the head pointed at each pinch.","color":"white"},
+ {"t0":30.3,"t1":36.6,"kicker":"FIT","title":"A sleeve round the wire","body":"10 ft plus twice the measuring error, drawn in from pole to pole.","color":"red"},
+ {"t0":36.6,"t1":39.6,"kicker":"BANDS","title":"Bands on the ground, for this ladder","body":"Red: an 8 m ladder standing here reaches the sleeve. Amber: it would if it tipped. The rest is clear.","color":"white"},
+ {"t0":39.6,"t1":53.4,"kicker":"RED","title":"Under the line","body":"The ring at your feet takes the colour of where you stand. Red always says: Call your utility.","color":"red"},
+ {"t0":53.4,"t1":60.4,"kicker":"AMBER","title":"Step back: tip reach","body":"Standing is clear here, but a ladder that tipped would reach the sleeve. The card says how far to move.","color":"amber"},
+ {"t0":60.4,"t1":65.6,"kicker":"WHAT IF IT TIPS?","title":"A ghost ladder falls","body":"It falls toward the line from where you stand. From amber it sparks where it meets the sleeve.","color":"amber"},
+ {"t0":65.6,"t1":72.1,"kicker":"CLEAR","title":"Further back: clear","body":"Clear of the 10 ft rule by a number in metres and feet, with its error already counted.","color":"green"},
+ {"t0":72.1,"t1":78.8,"kicker":"LADDER","title":"Change the ladder","body":"10 m, then 6 m. The bands grow and shrink with it.","color":"white"},
+ {"t0":78.8,"t1":89.2,"kicker":"CARRY","title":"Carry the ladder","body":"Most ladder contacts happen while the ladder is moved. Carrying, the card gets out of the way and a hum rises near the line.","color":"white"},
+ {"t0":89.2,"t1":94.2,"kicker":"RED","title":"Put it down under the line","body":"The ring turns red. Call your utility.","color":"red"},
+ {"t0":94.2,"t1":99.3,"kicker":"","title":"Five pinches. No map, no utility data.","body":"Everything you just saw came from where the head pointed.","color":"white"}
+]

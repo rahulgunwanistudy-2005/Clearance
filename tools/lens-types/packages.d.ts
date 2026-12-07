@@ -1,3 +1,9 @@
+declare module "UIKit.lspkg/Scripts/BackPlate" {
+  export class BackPlate extends BaseScriptComponent {
+    style: string;
+    size: vec2;
+  }
+}
 declare module "UIKit.lspkg/Scripts/Components/Button/Button" {
   export class Button extends BaseScriptComponent {
     setVariant(v: { theme: string; shape: string; style: string }): void;

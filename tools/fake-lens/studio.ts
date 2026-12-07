@@ -156,6 +156,8 @@ g.MeshBuilder = Builder;
 g.MeshTopology = { Triangles: 0 };
 g.Rect = { create: (left: number, right: number, bottom: number, top: number) => ({ left, right, bottom, top }) };
 g.HorizontalOverflow = { Overflow: 0, Truncate: 1, Wrap: 2 };
+g.HorizontalAlignment = { Left: 0, Center: 1, Right: 2 };
+g.vec2 = class { constructor(public x: number, public y: number) {} };
 g.MeshIndexType = { UInt16: 1 };
 g.Audio = { PlaybackMode: { LowLatency: 1 } };
 g.BaseScriptComponent = Base;

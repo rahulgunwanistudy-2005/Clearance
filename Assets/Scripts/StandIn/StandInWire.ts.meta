@@ -34,6 +34,7 @@
     halfSpan: false
     low: false
     poleZ: false
+    wireColor: false
     wireMaterial: false
   ScriptTypesHidden:
     {}
@@ -50,6 +51,7 @@
       halfSpan: !<float> 1750.000000
       low: !<float> 690.000000
       a: !<float> 18000.000000
+      wireColor: !<Vec4> {x: 0.350000, y: 0.350000, z: 0.380000, w: 1.000000}
   ScriptTypes:
     -
       {}
@@ -60,3 +62,4 @@
     - // @input float halfSpan = 1750
     - '// @input float low = 690 {"hint":"Lowest point above the floor, cm"}'
     - '// @input float a = 18000 {"hint":"Catenary a. 18000 is an ordinary sag. See docs/DECISIONS.md D12"}'
+    - '// @input vec4 wireColor = {0.35,0.35,0.38,1} {"hint":"Wire colour. Grey for the yard; lighter for the street film so it shows on an additive display"}'

@@ -17,6 +17,14 @@ export class Button {
   initialize() {}
 }
 factories["Button"] = () => new Button();
+export class BackPlate {
+  style = "";
+  size: unknown;
+  constructor(private o: FakeObject) {}
+  getSceneObject() { return this.o; }
+  static getTypeName() { return "BackPlate"; }
+}
+factories["BackPlate"] = (o) => new BackPlate(o);
 
 export abstract class Scenario { static getTypeName() { return this.name; } abstract run(): Promise<void> }
 export function scenariosIndex() {}

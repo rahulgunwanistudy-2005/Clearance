@@ -32,6 +32,7 @@
     floorY: false
     halfSpan: false
     poleZ: false
+    street: false
     yardMaterial: false
   ScriptTypesHidden:
     {}
@@ -46,6 +47,7 @@
       floorY: !<float> -160.000000
       poleZ: !<float> -600.000000
       halfSpan: !<float> 1750.000000
+      street: false
   ScriptTypes:
     -
       {}
@@ -54,3 +56,4 @@
     - // @input float floorY = -160
     - // @input float poleZ = -600
     - // @input float halfSpan = 1750
+    - '// @input bool street {"hint":"Street film: poles and cross-arms only, lighter so they show on an additive display (D57)"}'

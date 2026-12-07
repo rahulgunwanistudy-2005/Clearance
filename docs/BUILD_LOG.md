@@ -61,6 +61,12 @@ Lens Studio 5.25.1, driven only through its MCP tools. LEAF results are copied f
 | 2026-12-07 | LEAF run V: C1 to CARD on the D56 code | `run_leaf_scenario` | 8 of 8 passed, same values as runs Q to T |
 | 2026-12-07 | `npm run bench` on the D56 code | none | PERF.md Node table rewritten: band rebuild median 0.068 ms, first ever 1.557 ms, fifth sighting median 2.685 ms |
 | 2026-12-07 | LEAF run W: PERF three times, Low Power Mode off, still on battery | `run_leaf_scenario` | 3 of 3 passed: rebuild 1.91 to 1.99 ms, fifth sighting 41.0 to 49.2 ms; one frame after a press 102 ms (84 in head views) |
+| 2026-12-07 | Design brief `devpost/design-brief.md` | none | Product contract written: persona, sourced problem, five done criteria, film beats, visual language |
+| 2026-12-07 | Card redesign (D57), world marks (D58) | `RecompileTypeScriptTool` | Compiled |
+| 2026-12-07 | Film rig (D59): street mode, `DemoDirector`, recording preview | `ExecuteEditorCode`, `scene-graphql`, `RecompileTypeScriptTool` | Takes 1 to 7 failed or looked wrong (missed pinches, poles inside buildings, sleeve curtain). Take 8: all 12 actions fired in order, 99.2 s uncut |
+| 2026-12-07 | Test fakes: `BackPlate`, `vec2`, `HorizontalAlignment`, vec3 `distance`/`normalize` | none | `npm test` 143 pass, `npm run typecheck` clean |
+| 2026-12-07 | Scene back to yard defaults, saved. LEAF run X | `ExecuteEditorCode`, `run_leaf_scenario` | 9 of 9 passed. C1 error 0.00 cm (sigma 34.2), FACE red (upright margin -321.4 cm), PERF rebuild 1.784 ms, fifth sighting 31.48 ms |
+| 2026-12-07 | Film cut from take 8 with ffmpeg and PIL | none | Title, problem (E1, E2, E4, E7, E13), captioned take, proof card, end |
 
 `QueryLensStudioKnowledgeBase` was tried twice and refused because Lens Studio is not signed in to Snap. The five "Check first" items in SCENE_SETUP.md were checked in the preview instead.
 

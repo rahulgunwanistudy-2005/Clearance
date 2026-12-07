@@ -16,13 +16,16 @@ export class StandInWire extends BaseScriptComponent {
   @input
   @hint("Catenary a. 18000 is an ordinary sag. See docs/DECISIONS.md D12")
   a: number = 18000;
+  @input
+  @hint("Wire colour. Grey for the yard; lighter for the street film so it shows on an additive display")
+  wireColor: vec4 = new vec4(0.35, 0.35, 0.38, 1);
 
   private mesh!: CodeMesh;
   private neutral!: CodeMesh;
 
   onAwake(): void {
     const root = this.getSceneObject();
-    const grey = new vec4(0.35, 0.35, 0.38, 1);
+    const grey = this.wireColor;
     this.mesh = new CodeMesh(root, "StandInConductor", this.wireMaterial, grey);
     this.neutral = new CodeMesh(root, "StandInNeutral", this.wireMaterial, grey);
     this.rebuild();

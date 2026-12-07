@@ -4,8 +4,8 @@
 declare class vec3 {
   constructor(x: number, y: number, z: number);
   x: number; y: number; z: number; length: number;
-  add(v: vec3): vec3; sub(v: vec3): vec3; uniformScale(k: number): vec3;
-  static up(): vec3; static forward(): vec3;
+  add(v: vec3): vec3; sub(v: vec3): vec3; uniformScale(k: number): vec3; distance(v: vec3): number; normalize(): vec3;
+  static up(): vec3; static forward(): vec3; static right(): vec3;
 }
 declare class vec4 { constructor(x: number, y: number, z: number, w: number); x: number; y: number; z: number; w: number }
 declare class quat {
@@ -15,7 +15,7 @@ declare class quat {
 }
 declare class Transform {
   getWorldPosition(): vec3; setWorldPosition(v: vec3): void; setLocalPosition(v: vec3): void;
-  getWorldRotation(): quat; setWorldRotation(q: quat): void; setLocalScale(v: vec3): void;
+  getWorldRotation(): quat; setWorldRotation(q: quat): void; setLocalScale(v: vec3): void; setWorldScale(v: vec3): void;
 }
 declare class SceneObject {
   name: string; enabled: boolean;
@@ -25,10 +25,12 @@ declare class SceneObject {
 declare class RenderMesh { aabbMin: vec3; aabbMax: vec3; getVertexDataForAttribute(name: string): Float32Array }
 declare class Material { clone(): Material; mainPass: { baseColor: vec4 } }
 declare class RenderMeshVisual { mesh: RenderMesh; mainMaterial: Material }
+declare class vec2 { constructor(x: number, y: number); x: number; y: number }
 declare class Rect { left: number; right: number; bottom: number; top: number; static create(l: number, r: number, b: number, t: number): Rect }
 declare enum HorizontalOverflow { Overflow, Truncate, Wrap }
+declare enum HorizontalAlignment { Left, Center, Right }
 declare class Text {
-  text: string; size: number; textFill: { color: vec4 }; layoutRect: Rect; horizontalOverflow: HorizontalOverflow; lineSpacing: number; font: Font;
+  text: string; size: number; textFill: { color: vec4 }; layoutRect: Rect; horizontalOverflow: HorizontalOverflow; horizontalAlignment: HorizontalAlignment; lineSpacing: number; font: Font;
   getBoundingBox(): Rect; getSceneObject(): SceneObject;
 }
 declare class AudioTrackAsset {}

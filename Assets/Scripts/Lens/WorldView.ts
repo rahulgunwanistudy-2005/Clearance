@@ -9,6 +9,8 @@ const DRAW_IN_S = 1.2;
 const BLOOM_S = 0.6;
 /** Signs are sized to look as tall as the card's text, which sits this far from the eye, cm. */
 const CARD_DIST = 80;
+/** Signs match the card's status word, which is this share of the text size (HeadView HEAD_K). */
+const SIGN_K = 0.8;
 /** Closer than this a sign stops shrinking, cm. */
 const SIGN_NEAR = 100;
 /** Further than this it stops growing, so the pole signs (about 20 m off) do not spread over the span. */
@@ -77,13 +79,13 @@ export class WorldView {
   constructor(root: SceneObject, mat: Material, textSize: number, font?: Font) {
     this.textSize = textSize;
     this.font = font;
-    this.sleeve = new CodeMesh(root, "Sleeve", mat, dim(RED, 0.85));
-    this.hair = new CodeMesh(root, "SleeveHairlines", mat, dim(RED, 0.25));
+    this.sleeve = new CodeMesh(root, "Sleeve", mat, dim(RED, 0.6));
+    this.hair = new CodeMesh(root, "SleeveHairlines", mat, dim(RED, 0.7));
     this.bandRoot = global.scene.createSceneObject("Bands");
     this.bandRoot.setParent(root);
     this.bands = {
-      red: new CodeMesh(this.bandRoot, "BandRed", mat, dim(RED, 0.28)),
-      amber: new CodeMesh(this.bandRoot, "BandAmber", mat, dim(AMBER, 0.14)),
+      red: new CodeMesh(this.bandRoot, "BandRed", mat, dim(RED, 0.5)),
+      amber: new CodeMesh(this.bandRoot, "BandAmber", mat, dim(AMBER, 0.34)),
     };
     this.edges = {
       red: new CodeMesh(this.bandRoot, "EdgeRed", mat, RED),
@@ -102,7 +104,7 @@ export class WorldView {
       t.set(cross.pos, cross.idx);
       this.ticks.push(t);
     }
-    const hr = ringMesh(20, 3);
+    const hr = ringMesh(32, 5);
     this.here = new CodeMesh(root, "HereRing", mat, GREEN);
     this.here.set(hr.pos, hr.idx);
     this.label = this.sign(root, mat, "WorkHere", "Work here", GREEN);
@@ -198,7 +200,7 @@ export class WorldView {
     this.bloom(dt);
     this.placeSign(this.label, eye, cardTop);
     for (const e of this.ends) this.placeSign(e, eye, cardTop);
-    const flash = f.tip.contacted ? 1 : 0.85;
+    const flash = f.tip.contacted ? 1 : 0.6;
     this.sleeve.setColor(dim(RED, flash));
   }
 
@@ -291,7 +293,7 @@ export class WorldView {
     const d = Math.sqrt(dx * dx + dz * dz);
     s.near = d < SIGN_HIDE;
     if (s.near) return;
-    const k = Math.min(SIGN_FAR, Math.max(SIGN_NEAR, d)) / CARD_DIST;
+    const k = (SIGN_K * Math.min(SIGN_FAR, Math.max(SIGN_NEAR, d))) / CARD_DIST;
     const bottom = Math.max(s.ground + 20, eye.y + d * Math.tan(cardTop + SIGN_GAP));
     const turn = d > 1 ? quat.lookAt(new vec3(dx, 0, dz), vec3.up()) : s.object.getTransform().getWorldRotation();
     const t = s.object.getTransform();

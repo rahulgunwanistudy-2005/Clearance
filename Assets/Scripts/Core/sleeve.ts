@@ -1,7 +1,7 @@
 import { evalCatenary } from "./catenary";
 import { Wire } from "./wire";
 
-export const RING_GAP_CM = 50;
+export const RING_GAP_CM = 150;
 export const RING_SIDES = 32;
 /** Keeps a very long span under the 65,535 vertices a 16-bit mesh can hold. */
 export const MAX_RINGS = 400;

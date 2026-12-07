@@ -1,0 +1,59 @@
+- !<AssetImportMetadata/ded7c507-ccba-43f6-9a32-c2a3bdf75ff0>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> a54598b4-35de-48a2-893a-3d903bb9a047
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> a54598b4-35de-48a2-893a-3d903bb9a047
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 7f728b44-515e-4ba1-af9b-1d8acc035641
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/7f728b44-515e-4ba1-af9b-1d8acc035641>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: fee2f168-6d60-4583-ac71-fc39c312a784
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    cameraObject: false
+    clearance: false
+    lineMaterial: false
+    path: false
+    play: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - play: false
+      clearance: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      cameraObject: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      lineMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      path: ""
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input bool play
+    - // @input SceneObject clearance
+    - // @input SceneObject cameraObject
+    - // @input Asset.Material lineMaterial
+    - '// @input string path {"hint":"JSON: {\"keys\": [{\"pos\": [x,y,z], \"at\": [x,y,z], \"move\": s, \"hold\": s, \"do\": word}]}"}'

@@ -4,6 +4,14 @@ A SPECS Lens that measures an overhead power line from where your head points, t
 
 > **Status, 7 Dec 2026.** The engine is built and tested. The Lens runs in the Lens Studio 5.25.1 preview, and all 9 LEAF scenarios pass there, 3 rounds each, including PERF, which times the engine inside Lens Studio. It **has not been run on the glasses**.
 
+## Film
+
+A 2-minute film shows one uncut, real-time take of the Lens in the Lens Studio preview of the Spectacles display, on a sample street with stand-in poles and line: five pinches, the sleeve and bands, red under the line, amber and the ghost-ladder tip, clear further back, ladder changes, and carrying the ladder in. How it was made, and how to rebuild it: [devpost/film](devpost/film/README.md) (D59).
+
+| Sleeve | Red | Amber | Green |
+|---|---|---|---|
+| ![Sleeve round the line](docs/img/film-sleeve.jpg) | ![Red card](docs/img/film-red.jpg) | ![Amber card](docs/img/film-amber.jpg) | ![Green card](docs/img/film-green.jpg) |
+
 ## Why
 
 Overhead power line contact is the leading cause of US workplace electrical deaths: 809 from 2011 to 2024. In many of these cases the line was clearly visible ([ESFI](https://www.esfi.org/workplace-safety/workplace-injury-fatality-statistics)). OSHA's rule for people who are not line workers is 10 ft from lines up to 50 kV, for them and for the longest conductive thing they hold ([1910.333(c)(3), as quoted by EC&M](https://www.ecmweb.com/safety/shock-electrocution/article/20898276/the-case-of-the-ladder-and-line-collision)).
@@ -57,7 +65,11 @@ Run on 7 Dec 2026 in Lens Studio 5.25.1, Preview set to SPECS 27, Interactive. R
 
 BLIND failed in the first round because its probe read mesh bounds, which in 5.25.1 always take in the origin. The probe was changed to read vertices; no threshold changed (D36). Since then 24 rounds have run, 195 of 195 passing ([docs/leaf](docs/leaf/2026-12-07-preview-runs.txt)). After the preview helpers were removed, run T passed all 9: C1 to CARD first, and PERF on a rerun with the lid open (the first try stalled while the Mac slept with its lid closed). On the D56 code (band storage kept between rebuilds), C1 to CARD passed in run V, and PERF passed 4 of 6 times in runs U: the two failures came while the Mac ran on battery in Low Power Mode with a load average of 28. With Low Power Mode off, still on battery, it passed 3 of 3 in run W, with the rebuild at 1.91 to 1.99 ms, close to its 2 ms limit ([PERF.md](docs/PERF.md)). C1 aims at the exact true wire points, so its 0.00 cm says the plumbing is right, not how well a person aims.
 
+Run X, 7 Dec 2026, after the card redesign, the lighter sleeve and the film rig (D57 to D59): 9 of 9 passed. C1 error 0.00 cm (sigma 34.2), FACE upright margin -321.4 cm, PERF rebuild 1.784 ms, fifth sighting 31.48 ms. Unit tests: 143 pass.
+
 LEAF presses the pinch in code. The real hand path was checked once by hand with Lens Studio's simulated hand: five pinches took the Lens from start to ready, and the Undo and ladder buttons worked without counting as pinches (D43).
+
+The card before the D57 redesign, in the preview yard:
 
 | Red | Amber | Green |
 |---|---|---|
@@ -92,7 +104,8 @@ cd tools && npm ci && npm test
 
 - `Assets/Scripts/Core/`: the engine. Plain TypeScript, and the same files run in the Lens and in the tests.
 - `Assets/Scripts/Lens/`: input and drawing.
-- `Assets/Scripts/StandIn/`: the preview yard.
+- `Assets/Scripts/StandIn/`: the preview yard, and the street poles for the film.
+- `Assets/Scripts/Demo/`: the film's director, off unless `play` is set (D59).
 - `Assets/Scripts/Tests/`: LEAF scenarios.
 - `docs/`: [decisions](docs/DECISIONS.md), [design](docs/DESIGN.md), [limits](docs/LIMITS.md), [performance](docs/PERF.md), [scene setup](docs/SCENE_SETUP.md), [build log](docs/BUILD_LOG.md).
 

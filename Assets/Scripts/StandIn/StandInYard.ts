@@ -7,11 +7,18 @@ export class StandInYard extends BaseScriptComponent {
   @input floorY: number = -160;
   @input poleZ: number = -600;
   @input halfSpan: number = 1750;
+  @input
+  @hint("Street film: poles and cross-arms only, lighter so they show on an additive display (D57)")
+  street: boolean = false;
 
   onAwake(): void {
     // The glasses see a real yard, so this one is for the preview only.
     if (!global.deviceInfoSystem.isEditor()) {
       this.getSceneObject().enabled = false;
+      return;
+    }
+    if (this.street) {
+      this.streetPoles();
       return;
     }
     const wallZ = this.poleZ + 400;
@@ -36,6 +43,25 @@ export class StandInYard extends BaseScriptComponent {
     const text = sign.createComponent("Component.Text") as Text;
     text.text = "Stand-in yard";
     text.size = 120;
+  }
+
+  /**
+   * Two wooden poles with a cross-arm and insulators under the wire's ends. The heights follow
+   * stand-in wire's defaults (low 690, a 18000); the yard does not read the wire.
+   */
+  private streetPoles(): void {
+    const wood = new vec4(0.36, 0.29, 0.22, 1);
+    const glass = new vec4(0.7, 0.8, 0.85, 1);
+    const end = 690 + 18000 * (Math.cosh(this.halfSpan / 18000) - 1);
+    for (const side of [-1, 1]) {
+      const x = side * this.halfSpan;
+      this.box("Pole", 30, 900, 30, x, 450, this.poleZ, wood);
+      this.box("CrossArm", 14, 14, 180, x, end - 30, this.poleZ, wood);
+      this.box("Brace", 8, 8, 70, x, end - 52, this.poleZ, wood);
+      for (const dz of [-70, 70]) this.box("Insulator", 10, 18, 10, x, end - 14, this.poleZ + dz, glass);
+      this.box("Insulator", 12, 20, 12, x, end - 10, this.poleZ, glass);
+      this.box("NeutralBracket", 12, 10, 40, x, end - 64, this.poleZ, glass);
+    }
   }
 
   private box(name: string, w: number, h: number, d: number, x: number, y: number, z: number, c: vec4): void {

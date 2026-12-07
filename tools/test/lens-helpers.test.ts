@@ -41,9 +41,9 @@ describe("sleeve mesh", () => {
       expect(d).toBeLessThan(404);
     }
   });
-  it("rings are 50 cm apart and every index is in range", () => {
+  it("rings are 150 cm apart (D57) and every index is in range", () => {
     const m = sleeveMesh(flatWire(700, 3500), 400);
-    expect(m.rings).toBe(71);
+    expect(m.rings).toBe(24);
     expect(m.ringIdx.length).toBe(m.rings * m.perRing);
     const n = m.pos.length / 3;
     for (const i of [...m.ringIdx, ...m.hairIdx]) expect(i < n && i >= 0).toBe(true);

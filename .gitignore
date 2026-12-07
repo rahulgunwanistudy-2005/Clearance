@@ -59,3 +59,6 @@ Packages/AiPreviewAgentInteract.lspkg.meta
 
 # Font previews written by the Lens Studio MCP FontSelector tool
 .font_tmp/
+
+# Rendered film and takes (large; kept out of git, see devpost/film/README.md)
+devpost/film/*.mp4
