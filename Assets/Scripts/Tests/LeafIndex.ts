@@ -9,6 +9,7 @@ import { FaceScenario } from "./FaceScenario";
 import { BlindScenario } from "./BlindScenario";
 import { CardScenario } from "./CardScenario";
 import { PerfScenario } from "./PerfScenario";
+import { CardRingScenario } from "./CardRingScenario";
 
 /** Put this on a scene object so LEAF can find the scenarios. */
 @component
@@ -24,5 +25,6 @@ export class LeafIndex extends BaseScriptComponent {
     { id: "BLIND", typename: BlindScenario.getTypeName() },
     { id: "CARD", typename: CardScenario.getTypeName() },
     { id: "PERF", typename: PerfScenario.getTypeName() },
+    { id: "CARDRING", typename: CardRingScenario.getTypeName() },
   ];
 }

@@ -20,7 +20,7 @@ beforeAll(async () => {
 });
 
 describe("dry run of the LEAF scenarios (fake Lens Studio)", () => {
-  for (const id of ["C1", "C2", "C3", "C4", "C5", "Face", "Blind", "Card", "Perf"]) {
+  for (const id of ["C1", "C2", "C3", "C4", "C5", "Face", "Blind", "Card", "Perf", "CardRing"]) {
     it(id, async () => {
       logs.length = 0;
       const m = await import(`../../Assets/Scripts/Tests/${id}Scenario.ts`);
@@ -30,7 +30,7 @@ describe("dry run of the LEAF scenarios (fake Lens Studio)", () => {
   }
   it("LeafIndex lists every scenario", async () => {
     const { LeafIndex } = await import("../../Assets/Scripts/Tests/LeafIndex");
-    expect(LeafIndex.scenariosIndex.map((s: any) => s.id)).toEqual(["C1", "C2", "C3", "C4", "C5", "FACE", "BLIND", "CARD", "PERF"]);
+    expect(LeafIndex.scenariosIndex.map((s: any) => s.id)).toEqual(["C1", "C2", "C3", "C4", "C5", "FACE", "BLIND", "CARD", "PERF", "CARDRING"]);
   });
 });
 

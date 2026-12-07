@@ -101,7 +101,7 @@ Spectacles are on your head already, see the street, and know where you are look
 
 **Built through the Lens Studio MCP tools, graded by LEAF.** Lens Studio 5.25.1 was driven only through its MCP tools from an AI coding agent (Claude Code): scene objects, materials, recompiles, preview captures and LEAF runs. Every tool use is logged with how it was checked in `docs/BUILD_LOG.md`, and 59 design decisions are dated in `docs/DECISIONS.md`.
 
-**CLAD: LEAF and the Lens Studio MCP throughout, then CLAD's build audit.** LEAF, CLAD's test framework, ran 9 scenarios inside Lens Studio in rounds A to X; the final run passed 9 of 9. CLAD's build audit (`specs-audit-build`, with its static and runtime agents) then checked the finished Lens: every input wired, every asset accounted for, no Lens errors, and the card rendering as designed. It raised 4 rule findings about how the card's UI is laid out (hand-placed text instead of a UI module, plain-text ground signs, the theme object second in the scene list); each is written up with the reason it was kept (`docs/clad/2026-12-08-audit-build.md`).
+**CLAD: LEAF and the Lens Studio MCP throughout, then CLAD's build audit.** LEAF, CLAD's test framework, runs 10 scenarios inside Lens Studio, one per check in the brief. CLAD's LEAF agent (`live-lens-tester`) wrote the tenth, CARDRING, for done criterion 5: standing on red, amber and clear ground, the card's status colour matches the ring at your feet and the band's colour token exactly. CLAD's build audit (`specs-audit-build`, with its static and runtime agents) then checked the finished Lens: every input wired, every asset accounted for, no Lens errors, and the card rendering as designed. It raised 4 rule findings. The theme order is fixed: ThemeManager now loads first. The other three are about how text is laid out (the card's hand-placed text instead of a UI module, plain-text ground signs, a stand-in label), and each is written up with the reason it was kept (`docs/clad/2026-12-08-audit-build.md`).
 
 **The film is one uncut take.** A small director script walks the preview head along a path of 26 poses. Each of the 12 actions (pinch, press a button, put the ladder down) fires only when the head has sat on its pose, so the editor and Lens clocks never need to agree. Nothing in the take is edited or sped up.
 
@@ -113,7 +113,7 @@ Spectacles are on your head already, see the street, and know where you are look
 | D2 | Red where a standing ladder reaches the sleeve, amber where a tipping one does | LEAF C2, C3; unit band tests | Painted bands agree with the distance maths at 10,000 points in 6 set-ups (100.000%). Amber width 1457 / 1972 / 2444 cm for 6 / 8 / 10 m |
 | D3 | Documented incident geometries come out red or amber | Unit replay of five cases; LEAF FACE | MI FACE Case 26, Maine FACE 0203, NIOSH Case 2: red. OSHA townhouse, both readings: amber. FACE upright margin -321.4 cm |
 | D4 | Moving the wire after measuring does not move the sleeve; measuring again does | LEAF BLIND | Sleeve moved 100.0 cm, only after re-measuring |
-| D5 | The card shows red, amber or clear, matching the ground ring | By eye in the film take; LEAF C2 checks the band that both the card and the ring read | Matches in every film frame shown (red, amber, clear). No LEAF test reads the card's colour itself. Reading it on real glasses: **feel unproven** |
+| D5 | The card shows red, amber or clear, matching the ground ring | LEAF CARDRING (written by CLAD's LEAF agent) | Pass: "Too close", "Tip reach" and "Clear" each match the ring's colour at 1, 7 and 12 m. Reading it on real glasses: **feel unproven** |
 
 ![Five documented ladder contacts, replayed](https://raw.githubusercontent.com/rahulgunwanistudy-2005/Clearance/main/devpost/img/fig-incidents.png)
 
@@ -121,7 +121,7 @@ Spectacles are on your head already, see the street, and know where you are look
 
 ![What is proven](https://raw.githubusercontent.com/rahulgunwanistudy-2005/Clearance/main/devpost/img/gallery/14-proven.png)
 
-**LEAF, in Lens Studio 5.25.1, preview set to SPECS 27, 7 Dec 2026.** The last run (X) passed 9 of 9: C1 error 0.00 cm, FACE margin -321.4 cm, PERF band rebuild 1.784 ms (budget 2 ms) and fifth sighting 31.48 ms (budget 50 ms). In runs Q to X every round of C1 to CARD passed. PERF failed twice in run U, with the Mac on battery in Low Power Mode, and did not finish in run T while the Mac slept; both are recorded in `docs/PERF.md` and not counted as passes.
+**LEAF, in Lens Studio 5.25.1, preview set to SPECS 27.** Run Y (8 Dec) passed CARDRING and C1 to CARD; PERF missed its 2 ms band-rebuild budget (4.6 and 5.5 ms) with the Mac at 10% battery in Low Power Mode and a load average of 45, as it did in run U (`docs/leaf/2026-12-08-preview-runs.txt`). Run X (7 Dec), the last with the Mac on normal power, passed 9 of 9: C1 error 0.00 cm, FACE margin -321.4 cm, PERF band rebuild 1.784 ms (budget 2 ms) and fifth sighting 31.48 ms (budget 50 ms). In runs Q to X every round of C1 to CARD passed. PERF failed twice in run U, with the Mac on battery in Low Power Mode, and did not finish in run T while the Mac slept; both are recorded in `docs/PERF.md` and not counted as passes.
 
 ## Challenges I ran into
 

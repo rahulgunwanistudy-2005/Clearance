@@ -1,0 +1,25 @@
+LEAF run Y, 8 Dec 2026 (IST), Lens Studio 5.25.1, preview SPECS 27, Interactive.
+Run by CLAD's ls-clad:live-lens-tester agent, one scenario at a time. Lines copied from the Lens Studio log as the agent reported them.
+Host: Mac on AC power at 10% battery, Low Power Mode on, load average 45.
+
+CARDRING at 1.0 m: band RED, card "Too close" (1.000, 0.160, 0.130, 1.000), ring (1.000, 0.160, 0.130, 1.000), red token (1.000, 0.160, 0.130, 1.000)
+CARDRING at 7.0 m: band AMBER, card "Tip reach" (1.000, 0.660, 0.080, 1.000), ring (1.000, 0.660, 0.080, 1.000), amber token (1.000, 0.660, 0.080, 1.000)
+CARDRING at 12.0 m: band GREEN, card "Clear" (0.350, 1.000, 0.720, 1.000), ring (0.350, 1.000, 0.720, 1.000), green token (0.350, 1.000, 0.720, 1.000)
+[  5.109s]PASSED: CARDRING
+
+C2 at 1 m: RED, move 303 cm
+C2 at 10 m: GREEN, tip margin 11.7 cm
+[  2.436s]PASSED: C2
+
+C1 lowest point error cm: 0.00, sigma 34.2            -> PASSED: C1
+C3 amber width at 6, 8, 10 m: 1457, 1972, 2444        -> PASSED: C3
+C4 hum gain from 0.000 to 1.000, peak in RED          -> PASSED: C4
+C5 amber sparks after 1.52 s / C5 green sparks: none  -> PASSED: C5
+FACE: RED, upright margin -321.4 cm                   -> PASSED: FACE
+BLIND sleeve moved after measuring again, cm: 100.0   -> PASSED: BLIND
+CARD ladder after press, cm: 1000                     -> PASSED: CARD
+
+PERF ms per call: step 0.1091, band rebuild 5.548 (widths 1.323), sleeve ring 0.0645, fifth sighting 51.75; reference loop ns 36.6, 25.7, later 26.4; band rebuild later 3.186
+FAILED: PERF - AssertionError: Expected: "< 2" - Received: "5.547770700636943"
+PERF ms per call: step 0.1081, band rebuild 4.641 (widths 1.497), sleeve ring 0.0702, fifth sighting 29.81; reference loop ns 25.2, 27.7, later 27.2; band rebuild later 3.188
+FAILED: PERF - AssertionError: Expected: "< 2" - Received: "4.641447368421052"

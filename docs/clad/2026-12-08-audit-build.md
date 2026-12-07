@@ -15,7 +15,7 @@ Side effect: the first runtime query made Lens Studio install its preview helper
 | 3 | Hard Rule 3: Text in a non-UI script | hard | `StandIn/StandInYard.ts:43` | "Stand-in yard" label | Kept. Preview-only stand-in; disables itself off the editor |
 | 4 | 2c: BackPlate deprecated as a panel surface | soft | `Lens/HeadView.ts:111` | CLAD suggests `Frame` | Follow-up |
 | 5 | Orphan asset | soft | `Assets/Render/Echopark.hdr` | Referenced by nothing in `Assets/` | Follow-up: check whether the preview environment uses it, then remove |
-| 6 | ThemeManager first in root order | hard (literal) | scene roots | `Demo` is first, ThemeManager second | No effect: `Demo` builds no UI, and the card is built under `Clearance` (7th). Kept for the film director (D59) |
+| 6 | ThemeManager first in root order | hard (literal) | scene roots | `Demo` is first, ThemeManager second | Fixed: ThemeManager moved to the first root and the project saved. `Demo` (off in the saved scene) is second, still ahead of `Clearance` |
 
 ## Passed
 
