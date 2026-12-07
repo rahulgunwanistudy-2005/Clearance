@@ -517,3 +517,86 @@ I 07:08:23.464 PASSED: BLIND
 I 07:08:24.256 RUNS: CARD with args: []
 I 07:08:26.805 CARD ladder after press, cm: 1000
 I 07:08:26.806 PASSED: CARD
+
+== Runs N, O, P: final code, signs float above the card on stalks and hide within 1.5 m, pole sign one line, Atkinson Hyperlegible Next, feet on the card, stray-pinch message lasts 4 s, card holds under a hand (D44 to D50) ==
+-- Run N --
+I 07:43:19.548 RUNS: C1 with args: []
+I 07:43:21.803 C1 lowest point error cm: 0.00, sigma 34.2
+I 07:43:21.804 PASSED: C1
+I 07:43:22.546 RUNS: C2 with args: []
+I 07:43:24.844 C2 at 1 m: RED, move 303 cm
+I 07:43:24.877 C2 at 10 m: GREEN, tip margin 11.7 cm
+I 07:43:24.878 PASSED: C2
+I 07:43:25.663 RUNS: C3 with args: []
+I 07:43:29.921 C3 amber width at 6, 8, 10 m: 1457, 1972, 2444
+I 07:43:29.922 PASSED: C3
+I 07:43:30.740 RUNS: C4 with args: []
+I 07:43:42.725 C4 hum gain from 0.000 to 1.000, peak in RED
+I 07:43:42.726 PASSED: C4
+I 07:43:45.912 RUNS: C5 with args: []
+I 07:43:51.196 C5 amber sparks after 1.54 s
+I 07:43:55.843 C5 green sparks: none
+I 07:43:55.844 PASSED: C5
+I 07:43:56.950 RUNS: FACE with args: []
+I 07:43:59.225 FACE: RED, upright margin -321.4 cm
+I 07:43:59.226 PASSED: FACE
+I 07:43:59.978 RUNS: BLIND with args: []
+I 07:44:04.628 BLIND sleeve moved after measuring again, cm: 100.0
+I 07:44:04.631 PASSED: BLIND
+I 07:44:05.507 RUNS: CARD with args: []
+I 07:44:08.035 CARD ladder after press, cm: 1000
+I 07:44:08.036 PASSED: CARD
+-- Run O --
+I 07:44:13.528 RUNS: C1 with args: []
+I 07:44:15.678 C1 lowest point error cm: 0.00, sigma 34.2
+I 07:44:15.679 PASSED: C1
+I 07:44:16.439 RUNS: C2 with args: []
+I 07:44:18.659 C2 at 1 m: RED, move 303 cm
+I 07:44:18.692 C2 at 10 m: GREEN, tip margin 11.7 cm
+I 07:44:18.694 PASSED: C2
+I 07:44:19.444 RUNS: C3 with args: []
+I 07:44:23.693 C3 amber width at 6, 8, 10 m: 1457, 1972, 2444
+I 07:44:23.695 PASSED: C3
+I 07:44:24.621 RUNS: C4 with args: []
+I 07:44:39.055 C4 hum gain from 0.000 to 1.000, peak in RED
+I 07:44:39.072 PASSED: C4
+I 07:51:40.192 RUNS: C5 with args: []
+I 07:51:45.471 C5 amber sparks after 1.52 s
+I 07:51:50.143 C5 green sparks: none
+I 07:51:50.148 PASSED: C5
+I 07:51:51.609 RUNS: FACE with args: []
+I 07:51:53.889 FACE: RED, upright margin -321.4 cm
+I 07:51:53.890 PASSED: FACE
+I 07:51:54.715 RUNS: BLIND with args: []
+I 07:51:59.440 BLIND sleeve moved after measuring again, cm: 100.0
+I 07:51:59.476 PASSED: BLIND
+I 07:52:01.361 RUNS: CARD with args: []
+I 07:52:04.422 CARD ladder after press, cm: 1000
+I 07:52:04.431 PASSED: CARD
+-- Run P --
+I 07:52:13.225 RUNS: C1 with args: []
+I 07:52:15.385 C1 lowest point error cm: 0.00, sigma 34.2
+I 07:52:15.386 PASSED: C1
+I 07:52:16.356 RUNS: C2 with args: []
+I 07:52:18.590 C2 at 1 m: RED, move 303 cm
+I 07:52:18.631 C2 at 10 m: GREEN, tip margin 11.7 cm
+I 07:52:18.632 PASSED: C2
+I 07:52:19.457 RUNS: C3 with args: []
+I 07:52:23.733 C3 amber width at 6, 8, 10 m: 1457, 1972, 2444
+I 07:52:23.734 PASSED: C3
+I 07:52:24.526 RUNS: C4 with args: []
+I 07:52:36.530 C4 hum gain from 0.000 to 1.000, peak in RED
+I 07:52:36.531 PASSED: C4
+I 07:52:39.251 RUNS: C5 with args: []
+I 07:52:44.501 C5 amber sparks after 1.54 s
+I 07:52:49.147 C5 green sparks: none
+I 07:52:49.148 PASSED: C5
+I 07:52:50.099 RUNS: FACE with args: []
+I 07:52:52.367 FACE: RED, upright margin -321.4 cm
+I 07:52:52.368 PASSED: FACE
+I 07:52:53.126 RUNS: BLIND with args: []
+I 07:52:57.762 BLIND sleeve moved after measuring again, cm: 100.0
+I 07:52:57.764 PASSED: BLIND
+I 07:52:58.607 RUNS: CARD with args: []
+I 07:53:01.181 CARD ladder after press, cm: 1000
+I 07:53:01.183 PASSED: CARD

@@ -42,6 +42,12 @@ Lens Studio 5.25.1, driven only through its MCP tools. LEAF results are copied f
 | 2026-12-07 | LEAF rounds E to M, 9 x 8 | `run_leaf_scenario` | 72 of 72 passed. Rounds K, L, M are on the final code |
 | 2026-12-07 | Screenshots retaken | `CapturePanelScreenshotTool` | Red, amber, green, and the diagonal arrow case |
 | 2026-12-07 | Fake and stubs: `Text.lineSpacing`, `quat.invert` | none | `npm test` 137 pass, `npm run typecheck` clean |
+| 2026-12-07 | Font search and import (D45) | `FontSelector` (search, then import of Atkinson Hyperlegible Next after the user said yes) | 48 kB font in `Assets/Fonts/`, set on the controller's `font` input |
+| 2026-12-07 | Signs above the card on stalks (D44), hidden within 1.5 m, pole sign one line (D50) | `RecompileTypeScriptTool`, `MovePreviewCamera`, `QueryRuntimeSceneTool`, `CapturePanelScreenshotTool` | Pole sign whole and above the amber card; the "Work here" stalk no longer crosses the green card |
+| 2026-12-07 | Feet on the card, no-break spaces (D46), message timeout (D47), card hold (D48) | `PreviewInteractTool`, `QueryRuntimeSceneTool` | Card text read back in feet; "(7 ft)" kept on one line; a press right after a 32 degree head turn landed |
+| 2026-12-07 | LEAF rounds N, O, P, 3 x 8 | `run_leaf_scenario` | 24 of 24 passed, on the final code |
+| 2026-12-07 | Screenshots retaken, pole-sign view added | `CapturePanelScreenshotTool`, `MovePreviewCamera` | Red, amber, green at 8 m, and the pole sign above the amber card |
+| 2026-12-07 | Fake and stubs: `Font`, `Text.font` | none | `npm test` 141 pass, `npm run typecheck` clean |
 
 `QueryLensStudioKnowledgeBase` was tried twice and refused because Lens Studio is not signed in to Snap. The five "Check first" items in SCENE_SETUP.md were checked in the preview instead.
 

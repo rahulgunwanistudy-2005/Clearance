@@ -11,7 +11,7 @@ What was done in Lens Studio 5.25.1 on 2026-12-07, through the Lens Studio MCP t
 
 | Object | Component | Inputs |
 |---|---|---|
-| `Clearance` | `ClearanceController` | `Camera Object`, `Line`, the five files in `Assets/Audio/`, `floorY` -160, `textSize` 220 |
+| `Clearance` | `ClearanceController` | `Camera Object`, `Line`, the five files in `Assets/Audio/`, `floorY` -160, `textSize` 220, `font` Atkinson Hyperlegible Next (`Assets/Fonts/`, D45) |
 | `StandIn` | `StandInWire` | `StandIn`, `floorY` -160, `poleZ` -600, `halfSpan` 1750 |
 | `Yard` | `StandInYard` | `StandIn`, `floorY` -160, `poleZ` -600, `halfSpan` 1750 |
 | `LeafTests` | `LeafIndex` | none |
@@ -35,7 +35,8 @@ Preview: SPECS 27, Interactive, Sunlit Room. The Lens starts with no errors and 
 
 ## Seen in the preview, not yet acted on
 
-- Looked at straight on, a world sign (now sized by distance, D41) sits behind the card, because the card fills the middle of the view.
-- A card button pressed while the card is still drifting after a head turn can miss (D43).
-- At 10.5 m the green card read "Clear of the 10 ft rule by 0.5 m (+/-0.7)": the stated error is larger than the margin. Check what the "+/-" means to a reader before filming.
+- On a diagonal the amber edge arrow can sit on the end of a pole sign. The arrow avoids the card, not the signs (D50).
+- On the green card the +/- (2 sigma) can be larger than the "Clear by" number. The number is already past a sleeve that holds 2 sigma (D16, D46). Check what a reader makes of it before filming.
+
+Fixed since the first runs: world signs behind the card (D44), presses missed on a drifting card (D48), stray-pinch messages that stayed (D47), the default font (D45), no feet on the card (D46).
 - The Preview panel in this workspace is docked as a tall narrow strip (1392 by 3751), so the screenshots in `docs/img/` are narrow.

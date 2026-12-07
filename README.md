@@ -43,18 +43,18 @@ The four cases assume the ladder foot was set by the 4:1 rule. The test names sa
 
 Run on 7 Dec 2026 in Lens Studio 5.25.1, Preview set to SPECS 27, Interactive. Results are copied from the Lens Studio log ([docs/leaf](docs/leaf/2026-12-07-preview-runs.txt)).
 
-| Scenario | What it checks | Result, 3 rounds on the final code (K, L, M) | Value logged |
+| Scenario | What it checks | Result, 3 rounds on the final code (N, O, P) | Value logged |
 |---|---|---|---|
 | C1 | Lowest point of the fit within 20 cm of the real wire | Pass, pass, pass | Error 0.00 cm, sigma 34.2 cm |
 | C2 | 8 m ladder: red with a move hint at 1 m, green at 10 m | Pass, pass, pass | Move 303 cm; tip margin 11.7 cm |
 | C3 | Amber band shrinks for a 6 m ladder, grows for 10 m | Pass, pass, pass | Widths 1457, 1972, 2444 cm (from vertices, D42) |
 | C4 | Carrying from green to red, the hum only rises and peaks in red | Pass, pass, pass | Gain 0.000 to 1.000, peak in red |
-| C5 | A tip from amber sparks within 3 s, from green none | Pass, pass, pass | Sparks after 1.54 to 1.55 s |
+| C5 | A tip from amber sparks within 3 s, from green none | Pass, pass, pass | Sparks after 1.52 to 1.54 s |
 | FACE | MI FACE Case 26 (2003) set-up must be red | Pass, pass, pass | Upright margin -321.4 cm |
 | BLIND | Raising the real wire 100 cm moves nothing until re-measured | Pass, pass, pass | Sleeve moved 100.0 cm |
 | CARD | The ladder button is not a measuring pinch | Pass, pass, pass | Ladder 1000 cm |
 
-BLIND failed in the first round because its probe read mesh bounds, which in 5.25.1 always take in the origin. The probe was changed to read vertices; no threshold changed (D36). Since then 18 rounds have run, 144 of 144 passing ([docs/leaf](docs/leaf/2026-12-07-preview-runs.txt)). C1 aims at the exact true wire points, so its 0.00 cm says the plumbing is right, not how well a person aims.
+BLIND failed in the first round because its probe read mesh bounds, which in 5.25.1 always take in the origin. The probe was changed to read vertices; no threshold changed (D36). Since then 21 rounds have run, 168 of 168 passing ([docs/leaf](docs/leaf/2026-12-07-preview-runs.txt)). C1 aims at the exact true wire points, so its 0.00 cm says the plumbing is right, not how well a person aims.
 
 LEAF presses the pinch in code. The real hand path was checked once by hand with Lens Studio's simulated hand: five pinches took the Lens from start to ready, and the Undo and ladder buttons worked without counting as pinches (D43).
 
@@ -62,9 +62,11 @@ LEAF presses the pinch in code. The real hand path was checked once by hand with
 |---|---|---|
 | ![Red card](docs/img/preview-red.png) | ![Amber card](docs/img/preview-amber.png) | ![Green card](docs/img/preview-green.png) |
 
-The edge arrow is pushed out of the card's outline as seen from the eye (D40). Looking 50 degrees off the line, with the pole sign behind the card:
+Every number on the card is in metres, then feet in brackets (D46). The type is Atkinson Hyperlegible Next (D45).
 
-![Arrow clear of the card at a diagonal](docs/img/preview-diagonal-arrow.png)
+World signs float above the card on a thin stalk from their ground spot, so the head-fixed card never hides them (D44, D50). The edge arrow is pushed out of the card's outline as seen from the eye (D40). Looking 50 degrees off the line toward a pole, with the amber card up:
+
+![Pole sign above the card at a diagonal](docs/img/preview-pole-sign.png)
 
 ![Sleeve rings and bands from above](docs/img/sleeve-bands-iso.jpg)
 

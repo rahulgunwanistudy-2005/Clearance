@@ -1,6 +1,6 @@
 # Design
 
-Status: built in code, **never seen on a display**. Every choice here is "feel unproven" until it is checked in the preview and on the glasses. There are no screenshots yet.
+Status: built, and seen in the Lens Studio 5.25.1 preview (SPECS 27) with screenshots in `docs/img/` and the README. **Never seen on the glasses**, so every choice here is still "feel unproven". Changes made after the preview are in DECISIONS (D37, D40, D41, D44 to D50).
 
 ## What shapes it
 
@@ -31,13 +31,17 @@ Brightness does the ranking: edges at full, the red fill at 0.28, the amber fill
 
 **Not by colour alone.** Red has a solid edge, amber a dashed edge, green a thin line and the words "Work here". The card names the band.
 
-**Type.** One family, chosen with `/font-selector` once Lens Studio is available. Capitals at least 2.2 cm tall at 0.8 m. `textSize` on the controller is a first guess and has to be tuned in the preview.
+**Type.** One family: Atkinson Hyperlegible Next, chosen with the font selector (D45). Capitals at least 2.2 cm tall at 0.8 m: `textSize` 220 gives about 2.3 cm (D37). Numbers read metres first, feet in brackets (D46).
 
-**Layout.** One line of text with at most two buttons below it, centred, 0.8 m ahead and 15 cm below the eyes. It drifts after the head and stays level.
+**Layout.** One wrapped line of text with at most two stacked buttons below it, centred, 0.8 m ahead and 10 cm below the eyes (D37). It drifts after the head, stays level, and holds still while a hand is on a button (D48). World signs float just above it (D44).
 
 ```
-        8 m ladder. Red. Move 2.1 m from the line. Call your utility.
-                [ Use 10 m ladder ]     [ More ]
+              8 m (26 ft) ladder.
+               Red. Move 2.1 m
+             (7 ft) from the line.
+              Call your utility.
+             [   Use 10 m ladder   ]
+             [        More         ]
 ```
 
 **Motion.** Two things move by themselves, once each: rings draw in from one pole to the other (1.2 s), and the bands spread out from the line (0.6 s). Nothing loops except the hum.
@@ -48,9 +52,9 @@ Brightness does the ranking: edges at full, the red fill at 0.28, the amber fill
 
 - "8 m ladder" as a button label repeated the card line and did not say what a press does. It now says "Use 10 m ladder".
 - "More" is vague. It stays because the brief allows two buttons and there are four actions. Watch for it in user tests.
-- The red card line is long. Check that it fits in one line at the final text size.
+- The red card line is long. At the final text size it wraps to four lines (D37); a no-break space keeps each number with its unit (D46).
 - Sunlight may wash out the 0.14 amber fill. The dashed edge is the fallback.
 
-## Comfort checks still to do in the preview
+## Comfort checks
 
-Card distance and height, text size, arrow at the view edge, hum loudness, ring flicker far away.
+Seen in the preview: card distance and height, text size, the arrow at the view edge, signs above the card. Not yet checked: hum loudness, ring flicker far away. None of it has been checked on the glasses.
