@@ -17,7 +17,7 @@ What was done in Lens Studio 5.25.1 on 2026-12-07, through the Lens Studio MCP t
 | `LeafTests` | `LeafIndex` | none |
 
 5. `Camera Object` also has an Audio Listener, so the hum is spatial (D39).
-6. The Lens Studio MCP tools added `AiPreviewAgent Handler` and `Packages/AiPreviewAgentInspect.lspkg`. Remove both before publishing (D39).
+6. The Lens Studio MCP tools added `AiPreviewAgent Handler` and `Packages/AiPreviewAgentInspect.lspkg`. Remove both before publishing (D39). Simulating hands added `Packages/AiPreviewAgentInteract.lspkg`, which is kept out of git; remove it too (D43).
 
 The names `Clearance` and `StandIn` are used by the tests.
 
@@ -35,7 +35,7 @@ Preview: SPECS 27, Interactive, Sunlit Room. The Lens starts with no errors and 
 
 ## Seen in the preview, not yet acted on
 
-- The amber edge arrow overlaps the first line of the card at the new text size.
-- The world signs ("Work here", "Not measured past the poles") use the default text size.
+- Looked at straight on, a world sign (now sized by distance, D41) sits behind the card, because the card fills the middle of the view.
+- A card button pressed while the card is still drifting after a head turn can miss (D43).
 - At 10.5 m the green card read "Clear of the 10 ft rule by 0.5 m (+/-0.7)": the stated error is larger than the margin. Check what the "+/-" means to a reader before filming.
 - The Preview panel in this workspace is docked as a tall narrow strip (1392 by 3751), so the screenshots in `docs/img/` are narrow.

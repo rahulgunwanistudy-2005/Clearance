@@ -36,6 +36,12 @@ Lens Studio 5.25.1, driven only through its MCP tools. LEAF results are copied f
 | 2026-12-07 | LEAF rounds C and D, 3 x 8 each | `run_leaf_scenario` | 24 of 24 passed each time. Round D is on the committed code |
 | 2026-12-07 | Screenshots in `docs/img/` | `CapturePanelScreenshotTool`, `CaptureRuntimeViewTool` | Red, amber and green cards; sleeve and bands from above |
 | 2026-12-07 | Node fake and type stubs updated for the new Text and RenderMesh calls | none | `npm test` 137 pass, `npm run typecheck` clean |
+| 2026-12-07 | Edge arrow kept off the card, line spacing 0.7 (D40) | `RecompileTypeScriptTool`, `RunAndCollectLogsTool`, `MovePreviewCamera`, `QueryRuntimeSceneTool`, `CapturePanelScreenshotTool` | Arrow position read back (15.8 cm up at 60 cm in amber) and seen clear of the text in red, amber and a diagonal case |
+| 2026-12-07 | World signs scaled by distance (D41), C3 reads vertices (D42) | `QueryRuntimeSceneTool` | Text size above 800 read back as 800, so the signs scale by transform. Scales read back: 4.32 and 12.5 |
+| 2026-12-07 | Real hand pinches and UI Kit buttons (D43) | `PreviewInteractTool` | Pinch logged "pole base from floor plane"; Undo and ladder buttons worked and did not count as pinches; five pinches took the Lens from start to ready |
+| 2026-12-07 | LEAF rounds E to M, 9 x 8 | `run_leaf_scenario` | 72 of 72 passed. Rounds K, L, M are on the final code |
+| 2026-12-07 | Screenshots retaken | `CapturePanelScreenshotTool` | Red, amber, green, and the diagonal arrow case |
+| 2026-12-07 | Fake and stubs: `Text.lineSpacing`, `quat.invert` | none | `npm test` 137 pass, `npm run typecheck` clean |
 
 `QueryLensStudioKnowledgeBase` was tried twice and refused because Lens Studio is not signed in to Snap. The five "Check first" items in SCENE_SETUP.md were checked in the preview instead.
 

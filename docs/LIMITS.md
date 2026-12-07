@@ -5,8 +5,9 @@ Clearance is a measuring aid. It does not replace the utility. Red means call yo
 ## Not proven
 
 - **Head aim on real glasses.** The sleeve assumes 0.75 degrees of aim error. No one has measured it on SPECS.
-- **The Lens has not run in Lens Studio or on the glasses.** The engine is tested in Node. The Lens code has been type-checked and dry-run on a fake.
-- **LEAF has not been run.**
+- **The Lens has not run on the glasses.** It runs in the Lens Studio 5.25.1 preview (SPECS 27), where all 8 LEAF scenarios pass. LEAF uses scripted head poses and a stand-in wire.
+- **Hands only in simulation.** Pinches and card buttons were checked with Lens Studio's simulated hand (D43), not real hands.
+- **Card and arrow sizes** were set by eye in the preview (D37, D40, D41). Readability on the glasses is not known.
 - **World Query** is used for pole bases on the glasses only, and has not been tried.
 
 ## How it works, and where it stops
