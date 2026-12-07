@@ -55,7 +55,7 @@ Run on 7 Dec 2026 in Lens Studio 5.25.1, Preview set to SPECS 27, Interactive. R
 | CARD | The ladder button is not a measuring pinch | Pass, pass, pass | Ladder 1000 cm |
 | PERF | Band rebuild under 2 ms and fifth sighting under 50 ms, timed in Lens Studio's own JavaScript engine | Pass, pass, pass | Rebuild 1.70 to 1.78 ms; fifth sighting 43.1 to 44.9 ms ([PERF.md](docs/PERF.md)) |
 
-BLIND failed in the first round because its probe read mesh bounds, which in 5.25.1 always take in the origin. The probe was changed to read vertices; no threshold changed (D36). Since then 24 rounds have run, 195 of 195 passing ([docs/leaf](docs/leaf/2026-12-07-preview-runs.txt)). After the preview helpers were removed, run T passed C1 to CARD; PERF did not finish because the Mac went to sleep with its lid closed, so it is not counted. C1 aims at the exact true wire points, so its 0.00 cm says the plumbing is right, not how well a person aims.
+BLIND failed in the first round because its probe read mesh bounds, which in 5.25.1 always take in the origin. The probe was changed to read vertices; no threshold changed (D36). Since then 24 rounds have run, 195 of 195 passing ([docs/leaf](docs/leaf/2026-12-07-preview-runs.txt)). After the preview helpers were removed, run T passed all 9: C1 to CARD first, and PERF on a rerun with the lid open (the first try stalled while the Mac slept with its lid closed). C1 aims at the exact true wire points, so its 0.00 cm says the plumbing is right, not how well a person aims.
 
 LEAF presses the pinch in code. The real hand path was checked once by hand with Lens Studio's simulated hand: five pinches took the Lens from start to ready, and the Undo and ladder buttons worked without counting as pinches (D43).
 

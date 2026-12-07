@@ -94,7 +94,7 @@ Numbers from \`npm run bench\` in \`tools/\`, Node ${process.version}, ${process
 | Fifth sighting: fit, Monte Carlo and bands | once per sighting | ${ms(fifth)} | 50 |
 | Sleeve mesh data, every ring at once (tests only, D55) | once per measurement | ${ms(sleeve)} | none set |
 
-The first band rebuild in a fresh process used to take 3.5 to 6 ms (D29). Since the rebuild skips wire pieces out of reach (D54) it is under 2 ms here too, and in the Lens it runs inside the fifth sighting, which has the 50 ms budget.
+The first band rebuild in a fresh process is slower because the code has not been compiled yet. Over six runs on 7 Dec 2026, after D54, it took 1.3 to 4.0 ms, so it can still pass the 2 ms budget (D29). In the Lens it runs inside the fifth sighting, which has the 50 ms budget.
 
 ## Lens Studio preview
 
@@ -109,7 +109,7 @@ The PERF LEAF scenario times the same work inside Lens Studio 5.25.1's JavaScrip
 | Whole frame after a ladder change, views included | 2.5 to 4.1 (worst 4 to 18) | none set |
 | Whole frame after the fifth sighting, views included | 7.2 to 18.0 (worst 12 to 62) | none set |
 
-Lens Studio's engine ran this code 30 to 140 times slower than Node on the same machine (band rebuild about 35 times, engine step about 135 times). Whole-frame times use \`Date.now()\`, so they count whole milliseconds, and the worst cases vary from run to run on a busy build machine. The fifth sighting runs inside one frame: at about 44 ms it will drop two or three frames at 60 Hz when it happens.
+Lens Studio's engine ran this code 30 to 140 times slower than Node on the same machine (band rebuild about 35 times, engine step about 135 times). Whole-frame times use \`Date.now()\`, so they count whole milliseconds, and the worst cases vary from run to run on a busy build machine. In two other runs (the run-T rerun, and one while tuning) a single frame after a ladder change took 73 ms and 100 ms. The cause was not found; garbage collection is a guess, since each rebuild makes new vertex arrays for the meshes. The fifth sighting runs inside one frame: at about 44 ms it will drop two or three frames at 60 Hz when it happens.
 
 ## Memory per frame
 

@@ -54,6 +54,7 @@ Lens Studio 5.25.1, driven only through its MCP tools. LEAF results are copied f
 | 2026-12-07 | LEAF rounds Q, R, S, 3 x 9 | `run_leaf_scenario` | 27 of 27 passed, on the final code |
 | 2026-12-07 | Preview helpers removed (D39, D43) | `scene-graphql`, `ExecuteEditorCode` | Scene object deleted, both AiPreviewAgent packages removed, project saved |
 | 2026-12-07 | LEAF run T, after removing the helpers | `run_leaf_scenario` | C1 to CARD passed (8 of 8). PERF did not finish: the Mac went into clamshell sleep 23 s before it started, and two reruns with the lid closed stalled the same way. Not counted as a pass |
+| 2026-12-07 | PERF rerun with the lid open | `run_leaf_scenario` | Passed: rebuild 1.746 ms, fifth sighting 38.85 ms. One frame after a ladder change took 73 ms |
 | 2026-12-07 | Stubs: `MeshBuilder` erase and count methods | none | `npm test` 142 pass, `npm run typecheck` clean |
 
 `QueryLensStudioKnowledgeBase` was tried twice and refused because Lens Studio is not signed in to Snap. The five "Check first" items in SCENE_SETUP.md were checked in the preview instead.

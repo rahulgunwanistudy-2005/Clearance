@@ -724,3 +724,8 @@ I 11:46:08.074 PASSED: CARD
 I 11:46:22.317 RUNS: PERF with args: []
 I 12:11:11.321 E [DefaultLeafScenarioManager] [1489.005s]FAILED: PERF - Error: Scenario "PERF" timed out after 600s
 I 12:11:11.322 E [DefaultLeafScenarioManager] [1489.005s][PERF] FAILED - Error: Scenario "PERF" timed out after 600s
+
+== Run T, PERF rerun at 17:49 with the lid open, helpers still removed ==
+I 17:49:19.328 RUNS: PERF with args: []
+I 17:49:34.729 PERF ms per call: step 0.1288, band rebuild 1.746 (widths 0.879), sleeve ring 0.0661, fifth sighting 38.85; whole frame after a ladder change 6.2 (worst 73), after the fifth sighting 10.4 (worst 15)
+I 17:49:34.745 PASSED: PERF
