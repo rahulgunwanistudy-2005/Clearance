@@ -60,6 +60,7 @@ Lens Studio 5.25.1, driven only through its MCP tools. LEAF results are copied f
 | 2026-12-07 | LEAF runs U: PERF six times on the D56 code | `run_leaf_scenario` | 4 passed, 2 failed (fifth sighting 50.9 ms, rebuild 3.18 ms) while the Mac was on battery in Low Power Mode, load average 28. Frame after a press, worst 6 to 21 ms in U1 to U3 |
 | 2026-12-07 | LEAF run V: C1 to CARD on the D56 code | `run_leaf_scenario` | 8 of 8 passed, same values as runs Q to T |
 | 2026-12-07 | `npm run bench` on the D56 code | none | PERF.md Node table rewritten: band rebuild median 0.068 ms, first ever 1.557 ms, fifth sighting median 2.685 ms |
+| 2026-12-07 | LEAF run W: PERF three times, Low Power Mode off, still on battery | `run_leaf_scenario` | 3 of 3 passed: rebuild 1.91 to 1.99 ms, fifth sighting 41.0 to 49.2 ms; one frame after a press 102 ms (84 in head views) |
 
 `QueryLensStudioKnowledgeBase` was tried twice and refused because Lens Studio is not signed in to Snap. The five "Check first" items in SCENE_SETUP.md were checked in the preview instead.
 

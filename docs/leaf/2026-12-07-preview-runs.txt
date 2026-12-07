@@ -783,3 +783,17 @@ I 18:37:29.596 PASSED: BLIND
 I 18:37:30.404 RUNS: CARD with args: []
 I 18:37:33.032 CARD ladder after press, cm: 1000
 I 18:37:33.035 PASSED: CARD
+
+== Run W: PERF three times on the D56 code at 18:57 to 18:59, Low Power Mode off (pmset lowpowermode 0), the Mac still on battery (pmset: drawing from Battery Power), load average 17 at the start. All three pass ==
+I 18:57:32.831 RUNS: PERF with args: []
+I 18:58:08.986 PERF ms per call: step 0.1286, band rebuild 1.913 (widths 1.186), sleeve ring 0.0831, fifth sighting 42.76; reference loop ns 34.3, 34.0, later 34.8; band rebuild later 3.795
+I 18:58:08.992 PERF frames, whole ms: ladder press mean 4.1, worst 34, over 10 ms 6 of 90; frame after it mean 3.2, worst 6, over 10 ms 0 of 90 (worst step/world/head/rest 0/6/0/0); after the fifth sighting mean 11.4, worst 22, over 10 ms 2 of 5; ordinary mean 0.2, worst 2, over 10 ms 0 of 300
+I 18:58:08.997 PASSED: PERF
+I 18:58:10.367 RUNS: PERF with args: []
+I 18:58:47.794 PERF ms per call: step 0.1369, band rebuild 1.993 (widths 1.249), sleeve ring 0.0901, fifth sighting 41.00; reference loop ns 33.5, 36.6, later 32.9; band rebuild later 3.467
+I 18:58:47.798 PERF frames, whole ms: ladder press mean 4.7, worst 46, over 10 ms 7 of 90; frame after it mean 4.8, worst 102, over 10 ms 3 of 90 (worst step/world/head/rest 1/17/84/0); after the fifth sighting mean 10.8, worst 19, over 10 ms 2 of 5; ordinary mean 0.3, worst 4, over 10 ms 0 of 300
+I 18:58:47.803 PASSED: PERF
+I 18:58:49.084 RUNS: PERF with args: []
+I 18:59:26.445 PERF ms per call: step 0.1362, band rebuild 1.955 (widths 1.248), sleeve ring 0.0861, fifth sighting 49.19; reference loop ns 34.6, 34.5, later 35.1; band rebuild later 3.843
+I 18:59:26.449 PERF frames, whole ms: ladder press mean 3.5, worst 34, over 10 ms 5 of 90; frame after it mean 3.6, worst 15, over 10 ms 2 of 90 (worst step/world/head/rest 0/14/1/0); after the fifth sighting mean 30.6, worst 109, over 10 ms 3 of 5; ordinary mean 0.3, worst 1, over 10 ms 0 of 300
+I 18:59:26.453 PASSED: PERF
