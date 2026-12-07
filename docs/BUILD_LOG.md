@@ -67,6 +67,7 @@ Lens Studio 5.25.1, driven only through its MCP tools. LEAF results are copied f
 | 2026-12-07 | Test fakes: `BackPlate`, `vec2`, `HorizontalAlignment`, vec3 `distance`/`normalize` | none | `npm test` 143 pass, `npm run typecheck` clean |
 | 2026-12-07 | Scene back to yard defaults, saved. LEAF run X | `ExecuteEditorCode`, `run_leaf_scenario` | 9 of 9 passed. C1 error 0.00 cm (sigma 34.2), FACE red (upright margin -321.4 cm), PERF rebuild 1.784 ms, fifth sighting 31.48 ms |
 | 2026-12-07 | Film cut from take 8 with ffmpeg and PIL | none | Title, problem (E1, E2, E4, E7, E13), captioned take, proof card, end |
+| 2026-12-08 | Devpost page: engine figures (`tools/eval/figures.ts`), 15 gallery slides (`devpost/make_gallery.py`) from take 8 frames, page text (`devpost/devpost-page.md`). A winning Devpost page was read with a web scrape tool for structure only | none | Figures run the Core engine on the film's five pinches. Every image link checked to exist; numbers checked against EVIDENCE, README and `docs/figures/accuracy.json`; `npm test` 143 pass |
 
 `QueryLensStudioKnowledgeBase` was tried twice and refused because Lens Studio is not signed in to Snap. The five "Check first" items in SCENE_SETUP.md were checked in the preview instead.
 
