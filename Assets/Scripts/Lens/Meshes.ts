@@ -7,6 +7,11 @@ export class CodeMesh {
   readonly visual: RenderMeshVisual;
   private readonly material: Material;
   private builder: MeshBuilder | null = null;
+  /** Kept for setCounted, so a rebuild makes no new arrays (D56). */
+  private vbuf: number[] = [];
+  private ibuf: number[] = [];
+  private vcap = 0;
+  private icap = 0;
 
   constructor(parent: SceneObject, name: string, material: Material, color: vec4 = RED) {
     this.object = global.scene.createSceneObject(name);
@@ -32,6 +37,40 @@ export class CodeMesh {
   set(pos: ArrayLike<number>, idx: number[], fade?: ArrayLike<number>, span?: SpanFrame): void {
     this.object.enabled = idx.length > 0;
     if (idx.length === 0) return;
+    const n = pos.length / 3;
+    const data = new Array<number>(n * 8);
+    interleaveInto(data, pos, n, fade, span);
+    this.upload(data, idx);
+  }
+
+  /**
+   * Like set, for meshes rebuilt often: only the first n vertices and ni indices of the arrays
+   * are used, and the data goes through buffers this mesh keeps, so a rebuild makes no new
+   * arrays. The buffers only grow. Spare vertex slots copy vertex 0 and spare indices are 0,
+   * a triangle with no area, so the spare draws nothing and moves no bounds.
+   */
+  setCounted(pos: ArrayLike<number>, n: number, idx: ArrayLike<number>, ni: number, fade?: ArrayLike<number>, span?: SpanFrame): void {
+    this.object.enabled = ni > 0;
+    if (ni === 0) return;
+    if (n > this.vcap) {
+      this.vcap = Math.max(n, this.vcap * 2, 64);
+      this.vbuf = new Array<number>(this.vcap * 8);
+    }
+    if (ni > this.icap) {
+      const want = Math.max(ni, this.icap * 2, 96);
+      this.icap = want + ((3 - (want % 3)) % 3);
+      this.ibuf = new Array<number>(this.icap);
+    }
+    const v = this.vbuf;
+    interleaveInto(v, pos, n, fade, span);
+    for (let k = n * 8; k < this.vcap * 8; k++) v[k] = v[k & 7];
+    const ib = this.ibuf;
+    for (let i = 0; i < ni; i++) ib[i] = idx[i];
+    for (let i = ni; i < this.icap; i++) ib[i] = 0;
+    this.upload(v, ib);
+  }
+
+  private upload(data: number[], idx: number[]): void {
     let b = this.builder;
     const fresh = b === null;
     if (b === null) {
@@ -46,7 +85,7 @@ export class CodeMesh {
       b.eraseIndices(0, b.getIndicesCount());
       b.eraseVertices(0, b.getVerticesCount());
     }
-    b.appendVerticesInterleaved(interleave(pos, fade, span));
+    b.appendVerticesInterleaved(data);
     b.appendIndices(idx);
     if (!b.isValid()) {
       print("Clearance: mesh not valid: " + this.object.name);
@@ -63,7 +102,10 @@ export class CodeMesh {
     if (!b || idx.length === 0) return;
     const base = b.getVerticesCount();
     if (base > 0) for (let i = 0; i < idx.length; i++) idx[i] += base;
-    b.appendVerticesInterleaved(interleave(pos));
+    const n = pos.length / 3;
+    const data = new Array<number>(n * 8);
+    interleaveInto(data, pos, n);
+    b.appendVerticesInterleaved(data);
     b.appendIndices(idx);
     b.updateMesh();
   }
@@ -78,10 +120,11 @@ export class CodeMesh {
 const RAMP_U0 = 0.25;
 const RAMP_DU = 0.5;
 
-/** Position, an up normal and the fade (as a ramp coordinate) in texture0.x, 8 numbers per vertex. */
-function interleave(pos: ArrayLike<number>, fade?: ArrayLike<number>, span?: SpanFrame): number[] {
-  const n = pos.length / 3;
-  const data = new Array<number>(n * 8);
+/**
+ * Writes n vertices into data: position, an up normal and the fade (as a ramp coordinate) in
+ * texture0.x, 8 numbers per vertex.
+ */
+function interleaveInto(data: number[], pos: ArrayLike<number>, n: number, fade?: ArrayLike<number>, span?: SpanFrame): void {
   const ax = span ? span.A.x : 0, az = span ? span.A.z : 0, fy = span ? span.floorY : 0;
   const ux = span ? span.u.x : 0, uz = span ? span.u.z : 0, nx = span ? span.n.x : 0, nz = span ? span.n.z : 0;
   for (let i = 0; i < n; i++) {
@@ -106,7 +149,6 @@ function interleave(pos: ArrayLike<number>, fade?: ArrayLike<number>, span?: Spa
     data[k + 6] = RAMP_U0 + RAMP_DU * (fade ? fade[i] : 1);
     data[k + 7] = 0;
   }
-  return data;
 }
 
 /** A flat ring lying on the floor. */

@@ -136,7 +136,7 @@ describe("properties", () => {
 });
 
 function inMesh(m: Strip, x: number, z: number): boolean {
-  for (let i = 0; i < m.idx.length; i += 3) {
+  for (let i = 0; i < m.ni; i += 3) {
     const [a, b, c] = [m.idx[i] * 3, m.idx[i + 1] * 3, m.idx[i + 2] * 3];
     const ax = m.pos[a], az = m.pos[a + 2], bx = m.pos[b], bz = m.pos[b + 2], cx = m.pos[c], cz = m.pos[c + 2];
     const d1 = (x - bx) * (az - bz) - (ax - bx) * (z - bz);
@@ -203,21 +203,39 @@ describe("band meshes", () => {
   it("with the spec's a=1800 the wire is too high at the poles for any band there", () => {
     const b = stripMeshes(makeBands(), sagWire(), 800, 355, 33);
     expect(b.wAmber[b.stations.indexOf(0)]).toBe(0);
-    expect(Math.max(...b.wAmber)).toBeGreaterThan(800);
+    expect(Math.max(...b.wAmber.slice(0, b.count))).toBeGreaterThan(800);
   });
   it("fade to zero past the poles and lie 1 cm above the floor", () => {
     const b = stripMeshes(makeBands(), sagWire(3500, 690, 18000), 800, 355, 33);
-    expect(Math.min(...b.red.alpha, ...b.amber.alpha)).toBe(0);
-    expect(Math.max(...b.amber.alpha)).toBe(1);
-    for (let i = 1; i < b.amber.pos.length; i += 3) expect(b.amber.pos[i]).toBe(1);
+    expect(Math.min(...b.red.alpha.slice(0, b.red.n), ...b.amber.alpha.slice(0, b.amber.n))).toBe(0);
+    expect(Math.max(...b.amber.alpha.slice(0, b.amber.n))).toBe(1);
+    for (let i = 1; i < b.amber.n * 3; i += 3) expect(b.amber.pos[i]).toBe(1);
     for (const m of [b.red, b.amber, b.redEdge, b.amberEdge, b.greenEdge]) {
-      expect(m.alpha.length * 3).toBe(m.pos.length);
-      expect(Math.max(...m.idx)).toBeLessThan(m.pos.length / 3);
+      expect(m.alpha.length).toBeGreaterThanOrEqual(m.n);
+      expect(m.pos.length).toBeGreaterThanOrEqual(m.n * 3);
+      expect(Math.max(...m.idx.slice(0, m.ni))).toBeLessThan(m.n);
+    }
+  });
+  it("a rebuild into used storage matches a fresh one (D56)", () => {
+    const w = sagWire(3500, 690, 18000);
+    const used = makeBands();
+    stripMeshes(used, w, 1000, 403, 33);
+    stripMeshes(used, w, 600, 355, 33);
+    const fresh = stripMeshes(makeBands(), w, 600, 355, 33);
+    expect(used.count).toBe(fresh.count);
+    expect(used.stations.slice(0, used.count)).toEqual(fresh.stations);
+    expect(used.wAmber.slice(0, used.count)).toEqual(fresh.wAmber);
+    for (const k of ["red", "amber", "redEdge", "amberEdge", "greenEdge"] as const) {
+      expect(used[k].n).toBe(fresh[k].n);
+      expect(used[k].ni).toBe(fresh[k].ni);
+      expect(used[k].pos.slice(0, used[k].n * 3)).toEqual(fresh[k].pos.slice(0, fresh[k].n * 3));
+      expect(used[k].alpha.slice(0, used[k].n)).toEqual(fresh[k].alpha.slice(0, fresh[k].n));
+      expect(used[k].idx.slice(0, used[k].ni)).toEqual(fresh[k].idx.slice(0, fresh[k].ni));
     }
   });
   it("draws nothing for a wire far out of reach", () => {
     const b = stripMeshes(makeBands(), flatWire(3000), 600, RULE_CM, 33);
-    expect(b.red.idx.length + b.amber.idx.length + b.redEdge.idx.length + b.amberEdge.idx.length).toBe(0);
+    expect(b.red.ni + b.amber.ni + b.redEdge.ni + b.amberEdge.ni).toBe(0);
   });
   it("widths at the wire's level handle a ladder that passes through it and a degenerate span", () => {
     const o = stationWidths({ red: 0, amber: 0 }, flatWire(700), 800, 300, 3000);

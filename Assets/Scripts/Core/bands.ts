@@ -7,21 +7,28 @@ const EDGE_HALF_CM = 1;
 const DASH_ON_CM = 60;
 const DASH_OFF_CM = 40;
 
+/**
+ * One mesh's data. The arrays keep their storage from one rebuild to the next and only the
+ * first `n` vertices and `ni` indices are current; anything after is left from a bigger
+ * rebuild. Cutting them to size freed and regrew them on every rebuild (D56).
+ */
 export interface Strip {
   /** xyz triples. */
   pos: number[];
   /** One value per vertex: 1 between the poles, falling to 0 at the fade end. */
   alpha: number[];
   idx: number[];
-  /** Vertices and indices written so far in the rebuild in progress. */
+  /** Current vertices and indices. */
   n: number;
   ni: number;
 }
 
 export interface Bands {
+  /** The first `count` entries are current, sorted along the span. */
   stations: number[];
   wRed: number[];
   wAmber: number[];
+  count: number;
   red: Strip;
   amber: Strip;
   redEdge: Strip;
@@ -41,7 +48,7 @@ function strip(): Strip {
 
 export function makeBands(): Bands {
   return {
-    stations: [], wRed: [], wAmber: [],
+    stations: [], wRed: [], wAmber: [], count: 0,
     red: strip(), amber: strip(), redEdge: strip(), amberEdge: strip(), greenEdge: strip(),
     version: 0,
   };
@@ -175,18 +182,10 @@ const wOut: Widths = { red: 0, amber: 0 };
 export function bandWidths(b: Bands, w: Wire, L: number, R: number, count: number): void {
   const ys = heights(w);
   const S = w.frame.S;
-  const st = b.stations;
-  st.length = 0;
-  b.wRed.length = 0;
-  b.wAmber.length = 0;
-  for (let i = FADE_STEPS; i >= 1; i--) st.push((-FADE_CM * i) / FADE_STEPS);
-  for (let k = 0; k < count; k++) st.push((S * k) / (count - 1));
-  for (let i = 1; i <= FADE_STEPS; i++) st.push(S + (FADE_CM * i) / FADE_STEPS);
-  for (let i = 0; i < st.length; i++) {
-    widthsAt(wOut, w, ys, L, R, st[i]);
-    b.wRed.push(wOut.red);
-    b.wAmber.push(wOut.amber);
-  }
+  b.count = 0;
+  for (let i = FADE_STEPS; i >= 1; i--) addStation(b, w, ys, L, R, (-FADE_CM * i) / FADE_STEPS);
+  for (let k = 0; k < count; k++) addStation(b, w, ys, L, R, (S * k) / (count - 1));
+  for (let i = 1; i <= FADE_STEPS; i++) addStation(b, w, ys, L, R, S + (FADE_CM * i) / FADE_STEPS);
   addCuspStations(b, w, ys, L, R);
 }
 
@@ -197,7 +196,7 @@ export function bandWidths(b: Bands, w: Wire, L: number, R: number, count: numbe
  */
 function addCuspStations(b: Bands, w: Wire, ys: Float64Array, L: number, R: number): void {
   const st = b.stations;
-  const n0 = st.length;
+  const n0 = b.count;
   for (let i = 0; i + 1 < n0; i++) {
     for (let pass = 0; pass < 2; pass++) {
       const widths = pass === 0 ? b.wRed : b.wAmber;
@@ -214,21 +213,27 @@ function addCuspStations(b: Bands, w: Wire, ys: Float64Array, L: number, R: numb
         else outside = mid;
       }
       addStation(b, w, ys, L, R, outside);
-      for (const f of CUSP_FRACTIONS) addStation(b, w, ys, L, R, inside + (open - inside) * f);
+      for (let k = 0; k < CUSP_FRACTIONS.length; k++) addStation(b, w, ys, L, R, inside + (open - inside) * CUSP_FRACTIONS[k]);
     }
   }
-  if (st.length === n0) return;
-  // Sort the three lists together by station.
-  const order: number[] = [];
-  for (let i = 0; i < st.length; i++) order.push(i);
-  order.sort((p, q) => st[p] - st[q]);
-  const s2 = order.map((k) => st[k]);
-  const r2 = order.map((k) => b.wRed[k]);
-  const a2 = order.map((k) => b.wAmber[k]);
-  for (let i = 0; i < st.length; i++) {
-    st[i] = s2[i];
-    b.wRed[i] = r2[i];
-    b.wAmber[i] = a2[i];
+  // The first n0 are sorted; slot each new one in, moving the three lists together. Stable,
+  // like the sort it replaces, and it makes no arrays.
+  const wr = b.wRed;
+  const wa = b.wAmber;
+  for (let i = n0; i < b.count; i++) {
+    const s = st[i];
+    const r = wr[i];
+    const a = wa[i];
+    let j = i - 1;
+    while (j >= 0 && st[j] > s) {
+      st[j + 1] = st[j];
+      wr[j + 1] = wr[j];
+      wa[j + 1] = wa[j];
+      j--;
+    }
+    st[j + 1] = s;
+    wr[j + 1] = r;
+    wa[j + 1] = a;
   }
 }
 
@@ -236,9 +241,10 @@ const CUSP_FRACTIONS = [0.004, 0.02, 0.06, 0.14, 0.3, 0.6];
 
 function addStation(b: Bands, w: Wire, ys: Float64Array, L: number, R: number, s: number): void {
   widthsAt(wOut, w, ys, L, R, s);
-  b.stations.push(s);
-  b.wRed.push(wOut.red);
-  b.wAmber.push(wOut.amber);
+  const i = b.count++;
+  b.stations[i] = s;
+  b.wRed[i] = wOut.red;
+  b.wAmber[i] = wOut.amber;
 }
 
 // The span frame of the rebuild in progress, read once so each vertex is a few multiplies.
@@ -277,16 +283,10 @@ function quad(m: Strip, s1: number, a1: number, b1: number, s2: number, a2: numb
   tris(m);
 }
 
-/** Starts a strip over. Its arrays keep their storage and are cut to size in finish(). */
+/** Starts a strip over. Its arrays keep their storage (see Strip). */
 function begin(m: Strip): void {
   m.n = 0;
   m.ni = 0;
-}
-
-function finish(m: Strip): void {
-  m.pos.length = m.n * 3;
-  m.alpha.length = m.n;
-  m.idx.length = m.ni;
 }
 
 /** Rebuilds every band mesh. Call only when the wire, L or R changed. */
@@ -296,10 +296,13 @@ export function stripMeshes(b: Bands, w: Wire, L: number, R: number, count: numb
   fAx = f.A.x; fAz = f.A.z; fUx = f.u.x; fUz = f.u.z; fNx = f.n.x; fNz = f.n.z;
   fY = f.floorY + lift;
   fS = f.S;
-  const strips = [b.red, b.amber, b.redEdge, b.amberEdge, b.greenEdge];
-  for (const m of strips) begin(m);
+  begin(b.red);
+  begin(b.amber);
+  begin(b.redEdge);
+  begin(b.amberEdge);
+  begin(b.greenEdge);
   let dash = 0;
-  for (let i = 0; i + 1 < b.stations.length; i++) {
+  for (let i = 0; i + 1 < b.count; i++) {
     const s1 = b.stations[i];
     const s2 = b.stations[i + 1];
     const r1 = b.wRed[i];
@@ -318,7 +321,6 @@ export function stripMeshes(b: Bands, w: Wire, L: number, R: number, count: numb
       dash = dashed(b.amberEdge, s1, a1, s2, a2, dash);
     }
   }
-  for (const m of strips) finish(m);
   b.version++;
   return b;
 }

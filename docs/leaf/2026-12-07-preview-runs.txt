@@ -729,3 +729,57 @@ I 12:11:11.322 E [DefaultLeafScenarioManager] [1489.005s][PERF] FAILED - Error: 
 I 17:49:19.328 RUNS: PERF with args: []
 I 17:49:34.729 PERF ms per call: step 0.1288, band rebuild 1.746 (widths 0.879), sleeve ring 0.0661, fifth sighting 38.85; whole frame after a ladder change 6.2 (worst 73), after the fifth sighting 10.4 (worst 15)
 I 17:49:34.745 PASSED: PERF
+
+== Runs U: PERF six times on the D56 code (band storage kept between rebuilds, mesh buffers reused). The scenario now also prints the time of each ladder press, the frame after it, and a reference loop. The first three ran at 18:10 to 18:12. The last three ran at 18:33 to 18:36 with the Mac on battery, Low Power Mode on and a load average of 28 (pmset, uptime at 18:36); the first of those came straight after a recompile. Four pass, two fail on the asserted means (fifth sighting 50.9 ms, band rebuild 3.18 ms) ==
+I 18:10:04.679 RUNS: PERF with args: []
+I 18:10:41.243 PERF ms per call: step 0.1363, band rebuild 1.748 (widths 0.858), sleeve ring 0.0792, fifth sighting 44.90; reference loop ns 30.7, 28.9, later 29.4; band rebuild later 3.805
+I 18:10:41.247 PERF frames, whole ms: ladder press mean 3.8, worst 54, over 10 ms 5 of 90; frame after it mean 3.3, worst 17, over 10 ms 1 of 90 (worst step/world/head/rest 0/4/13/0); after the fifth sighting mean 14.4, worst 29, over 10 ms 3 of 5; ordinary mean 0.2, worst 1, over 10 ms 0 of 300
+I 18:10:41.251 PASSED: PERF
+I 18:10:42.439 RUNS: PERF with args: []
+I 18:11:20.609 PERF ms per call: step 0.1526, band rebuild 1.621 (widths 0.897), sleeve ring 0.0573, fifth sighting 45.55; reference loop ns 35.4, 33.6, later 32.3; band rebuild later 3.737
+I 18:11:20.626 PERF frames, whole ms: ladder press mean 3.7, worst 39, over 10 ms 5 of 90; frame after it mean 3.8, worst 21, over 10 ms 2 of 90 (worst step/world/head/rest 2/14/4/1); after the fifth sighting mean 16.4, worst 37, over 10 ms 3 of 5; ordinary mean 0.2, worst 2, over 10 ms 0 of 300
+I 18:11:20.632 PASSED: PERF
+I 18:11:22.053 RUNS: PERF with args: []
+I 18:11:59.663 PERF ms per call: step 0.1373, band rebuild 1.623 (widths 0.868), sleeve ring 0.0779, fifth sighting 44.35; reference loop ns 35.8, 28.7, later 24.1; band rebuild later 3.647
+I 18:11:59.745 PERF frames, whole ms: ladder press mean 4.0, worst 32, over 10 ms 6 of 90; frame after it mean 3.2, worst 6, over 10 ms 0 of 90 (worst step/world/head/rest 0/5/1/0); after the fifth sighting mean 11.4, worst 15, over 10 ms 3 of 5; ordinary mean 0.4, worst 12, over 10 ms 1 of 300
+I 18:11:59.781 PASSED: PERF
+I 18:33:46.155 RUNS: PERF with args: []
+I 18:34:29.220 PERF ms per call: step 0.1341, band rebuild 1.646 (widths 0.892), sleeve ring 0.0778, fifth sighting 50.90; reference loop ns 70.8, 33.9, later 34.6; band rebuild later 3.776
+I 18:34:29.228 PERF frames, whole ms: ladder press mean 10.8, worst 395, over 10 ms 8 of 90; frame after it mean 6.5, worst 66, over 10 ms 12 of 90 (worst step/world/head/rest 13/52/0/1); after the fifth sighting mean 17.8, worst 41, over 10 ms 3 of 5; ordinary mean 0.3, worst 1, over 10 ms 0 of 300
+I 18:34:29.234 E [DefaultLeafScenarioManager] [ 43.123s]FAILED: PERF - AssertionError: Expected: "< 50" - Received: "50.9"
+I 18:34:37.622 RUNS: PERF with args: []
+I 18:35:17.018 PERF ms per call: step 0.1277, band rebuild 1.668 (widths 0.853), sleeve ring 0.0831, fifth sighting 45.15; reference loop ns 32.4, 35.3, later 33.0; band rebuild later 3.165
+I 18:35:17.031 PERF frames, whole ms: ladder press mean 4.9, worst 70, over 10 ms 6 of 90; frame after it mean 3.7, worst 9, over 10 ms 0 of 90 (worst step/world/head/rest 1/5/2/1); after the fifth sighting mean 21.4, worst 66, over 10 ms 3 of 5; ordinary mean 0.4, worst 12, over 10 ms 1 of 300
+I 18:35:17.039 PASSED: PERF
+I 18:35:18.577 RUNS: PERF with args: []
+I 18:36:04.310 PERF ms per call: step 0.1810, band rebuild 3.179 (widths 2.072), sleeve ring 0.1021, fifth sighting 42.52; reference loop ns 29.1, 25.2, later 31.1; band rebuild later 3.446
+I 18:36:04.326 PERF frames, whole ms: ladder press mean 7.0, worst 150, over 10 ms 10 of 90; frame after it mean 5.5, worst 18, over 10 ms 5 of 90 (worst step/world/head/rest 0/11/5/2); after the fifth sighting mean 20.6, worst 67, over 10 ms 2 of 5; ordinary mean 0.3, worst 2, over 10 ms 0 of 300
+I 18:36:04.338 E [DefaultLeafScenarioManager] [ 45.760s]FAILED: PERF - AssertionError: Expected: "< 2" - Received: "3.179401993355482"
+
+== Run V: C1 to CARD on the D56 code, same throttled machine as the last three of U ==
+I 18:36:45.333 RUNS: C1 with args: []
+I 18:36:47.608 C1 lowest point error cm: 0.00, sigma 34.2
+I 18:36:47.612 PASSED: C1
+I 18:36:48.668 RUNS: C2 with args: []
+I 18:36:51.034 C2 at 1 m: RED, move 303 cm
+I 18:36:51.079 C2 at 10 m: GREEN, tip margin 11.7 cm
+I 18:36:51.088 PASSED: C2
+I 18:36:52.124 RUNS: C3 with args: []
+I 18:36:56.482 C3 amber width at 6, 8, 10 m: 1457, 1972, 2444
+I 18:36:56.486 PASSED: C3
+I 18:36:57.481 RUNS: C4 with args: []
+I 18:37:09.523 C4 hum gain from 0.000 to 1.000, peak in RED
+I 18:37:09.528 PASSED: C4
+I 18:37:10.513 RUNS: C5 with args: []
+I 18:37:15.901 C5 amber sparks after 1.55 s
+I 18:37:20.562 C5 green sparks: none
+I 18:37:20.568 PASSED: C5
+I 18:37:21.799 RUNS: FACE with args: []
+I 18:37:24.155 FACE: RED, upright margin -321.4 cm
+I 18:37:24.159 PASSED: FACE
+I 18:37:24.887 RUNS: BLIND with args: []
+I 18:37:29.593 BLIND sleeve moved after measuring again, cm: 100.0
+I 18:37:29.596 PASSED: BLIND
+I 18:37:30.404 RUNS: CARD with args: []
+I 18:37:33.032 CARD ladder after press, cm: 1000
+I 18:37:33.035 PASSED: CARD

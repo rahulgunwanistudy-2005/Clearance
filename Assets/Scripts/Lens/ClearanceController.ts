@@ -51,6 +51,8 @@ export class ClearanceController extends BaseScriptComponent {
   private pos = new vec3(0, 0, 0);
   private rot = quat.quatIdentity();
   private peakMs = 0;
+  /** Where the longest frame went, whole ms: engine step, world views, head views, the rest. */
+  readonly peakParts = [0, 0, 0, 0];
   private readonly covers = (pts: vec3[]): boolean => this.head.covers(pts);
 
   onAwake(): void {
@@ -159,6 +161,7 @@ export class ClearanceController extends BaseScriptComponent {
   }
   resetPeakMs(): void {
     this.peakMs = 0;
+    for (let i = 0; i < 4; i++) this.peakParts[i] = 0;
   }
 
   private tick(): void {
@@ -167,12 +170,22 @@ export class ClearanceController extends BaseScriptComponent {
     this.readPose();
     if (this.pinches.update(getTime())) this.pinchNow();
     const f = this.engine.step(this.pose, dt);
+    const t1 = Date.now();
     this.world.render(f, dt, this.pos, this.head.topAngle);
+    const t2 = Date.now();
     this.head.render(f, this.pos, this.rot, dt, this.pinches.aimedUi);
+    const t3 = Date.now();
     this.world.yieldToArrow(this.covers);
     this.tip.render(f, dt);
     this.sound.render(f);
-    const ms = Date.now() - t0;
-    if (ms > this.peakMs) this.peakMs = ms;
+    const t4 = Date.now();
+    const ms = t4 - t0;
+    if (ms > this.peakMs) {
+      this.peakMs = ms;
+      this.peakParts[0] = t1 - t0;
+      this.peakParts[1] = t2 - t1;
+      this.peakParts[2] = t3 - t2;
+      this.peakParts[3] = t4 - t3;
+    }
   }
 }

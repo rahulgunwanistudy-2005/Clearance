@@ -128,7 +128,7 @@ describe("headless C3: ladder length", () => {
   const extent = (e: ClearanceEngine) => {
     const p = e.frame.bands.amber.pos;
     let lo = Infinity, hi = -Infinity;
-    for (let i = 2; i < p.length; i += 3) { lo = Math.min(lo, p[i]); hi = Math.max(hi, p[i]); }
+    for (let i = 2; i < e.frame.bands.amber.n * 3; i += 3) { lo = Math.min(lo, p[i]); hi = Math.max(hi, p[i]); }
     return hi - lo;
   };
   it("6 m shrinks the amber mesh, 10 m grows it, each in well under 1 s", () => {

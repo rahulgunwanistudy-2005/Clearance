@@ -22,4 +22,5 @@ Clearance is a measuring aid. It does not replace the utility. Red means call yo
 - **The ladder tip** is a rigid rod turning about its foot. A real ladder can slide, bend or be blown further.
 - **An extra pinch at the sky** after measuring adds a sighting. If it disagrees with the rest, the card says so and offers Undo.
 - **The fifth pinch is slow.** Fitting the wire and its error takes about 44 ms in the Lens Studio preview, so the display drops two or three frames once, when the sleeve appears. The glasses' CPU has not been timed (PERF.md).
+- **A ladder press can stutter.** About one press in sixteen took 30 to 54 ms in the Lens Studio preview, so the display can drop two or three frames when the ladder changes. It looks like the engine collecting garbage, which the app cannot control (PERF.md, D56).
 - **Wide error bars on saggy wires.** With a 9 m sag (a = 1800) the error bar is so wide that 10 m away from the line is amber, not green (DECISIONS D12).

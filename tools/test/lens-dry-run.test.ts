@@ -57,9 +57,12 @@ describe("dry run of the controller", () => {
     const V = (globalThis as any).vec3;
     for (const band of ["red", "amber"] as const) {
       const src = f.bands[band].pos;
+      const n = f.bands[band].n;
       const drawn = lens.bandMeshes[band].visual.mesh.vertices;
-      expect(drawn.length / 8).toBe(src.length / 3);
-      for (let i = 0; i < src.length / 3; i++) {
+      // The mesh keeps spare vertices past n (CodeMesh.setCounted); each is a copy of vertex 0.
+      expect(drawn.length / 8).toBeGreaterThanOrEqual(n);
+      for (let k = n * 8; k < drawn.length; k++) expect(drawn[k]).toBe(drawn[k % 8]);
+      for (let i = 0; i < n; i++) {
         const local = new V(drawn[i * 8], drawn[i * 8 + 1], drawn[i * 8 + 2]);
         const p = t.getWorldRotation().multiplyVec3(local).add(t.getWorldPosition());
         expect(Math.hypot(p.x - src[i * 3], p.y - src[i * 3 + 1], p.z - src[i * 3 + 2])).toBeLessThan(1e-6);

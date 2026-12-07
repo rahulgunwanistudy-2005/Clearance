@@ -56,6 +56,10 @@ Lens Studio 5.25.1, driven only through its MCP tools. LEAF results are copied f
 | 2026-12-07 | LEAF run T, after removing the helpers | `run_leaf_scenario` | C1 to CARD passed (8 of 8). PERF did not finish: the Mac went into clamshell sleep 23 s before it started, and two reruns with the lid closed stalled the same way. Not counted as a pass |
 | 2026-12-07 | PERF rerun with the lid open | `run_leaf_scenario` | Passed: rebuild 1.746 ms, fifth sighting 38.85 ms. One frame after a ladder change took 73 ms |
 | 2026-12-07 | Stubs: `MeshBuilder` erase and count methods | none | `npm test` 142 pass, `npm run typecheck` clean |
+| 2026-12-07 | D56: band storage kept between rebuilds, `CodeMesh.setCounted` | `RecompileTypeScriptTool` | Compiled. `npm test` 143 pass (one run while Lens Studio recompiled had 1 failure; three reruns passed, the failure was not captured), `npm run typecheck` clean |
+| 2026-12-07 | LEAF runs U: PERF six times on the D56 code | `run_leaf_scenario` | 4 passed, 2 failed (fifth sighting 50.9 ms, rebuild 3.18 ms) while the Mac was on battery in Low Power Mode, load average 28. Frame after a press, worst 6 to 21 ms in U1 to U3 |
+| 2026-12-07 | LEAF run V: C1 to CARD on the D56 code | `run_leaf_scenario` | 8 of 8 passed, same values as runs Q to T |
+| 2026-12-07 | `npm run bench` on the D56 code | none | PERF.md Node table rewritten: band rebuild median 0.068 ms, first ever 1.557 ms, fifth sighting median 2.685 ms |
 
 `QueryLensStudioKnowledgeBase` was tried twice and refused because Lens Studio is not signed in to Snap. The five "Check first" items in SCENE_SETUP.md were checked in the preview instead.
 

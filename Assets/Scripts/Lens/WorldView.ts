@@ -253,14 +253,14 @@ export class WorldView {
     t.setWorldRotation(quat.lookAt(new vec3(-fr.u.x, 0, -fr.u.z), vec3.up()));
     // Written in the span's frame: local x runs across the line and local z back along it, so
     // growing x blooms outward.
-    const put = (m: CodeMesh, s: Strip): void => m.set(s.pos, s.idx, s.alpha, fr);
+    const put = (m: CodeMesh, s: Strip): void => m.setCounted(s.pos, s.n, s.idx, s.ni, s.alpha, fr);
     put(this.bands.red, f.bands.red);
     put(this.bands.amber, f.bands.amber);
     put(this.edges.red, f.bands.redEdge);
     put(this.edges.amber, f.bands.amberEdge);
     put(this.edges.green, f.bands.greenEdge);
     this.bloomT = 0;
-    const mid = Math.floor(f.bands.stations.length / 2);
+    const mid = Math.floor(f.bands.count / 2);
     const s = f.bands.stations[mid];
     const lat = f.bands.wAmber[mid] + 60;
     this.pinSign(this.label, fr.A.x + fr.u.x * s + fr.n.x * lat, fr.A.y, fr.A.z + fr.u.z * s + fr.n.z * lat);

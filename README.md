@@ -43,7 +43,7 @@ The four cases assume the ladder foot was set by the 4:1 rule. The test names sa
 
 Run on 7 Dec 2026 in Lens Studio 5.25.1, Preview set to SPECS 27, Interactive. Results are copied from the Lens Studio log ([docs/leaf](docs/leaf/2026-12-07-preview-runs.txt)).
 
-| Scenario | What it checks | Result, 3 rounds on the final code (Q, R, S) | Value logged |
+| Scenario | What it checks | Result, 3 rounds (Q, R, S) | Value logged |
 |---|---|---|---|
 | C1 | Lowest point of the fit within 20 cm of the real wire | Pass, pass, pass | Error 0.00 cm, sigma 34.2 cm |
 | C2 | 8 m ladder: red with a move hint at 1 m, green at 10 m | Pass, pass, pass | Move 303 cm; tip margin 11.7 cm |
@@ -55,7 +55,7 @@ Run on 7 Dec 2026 in Lens Studio 5.25.1, Preview set to SPECS 27, Interactive. R
 | CARD | The ladder button is not a measuring pinch | Pass, pass, pass | Ladder 1000 cm |
 | PERF | Band rebuild under 2 ms and fifth sighting under 50 ms, timed in Lens Studio's own JavaScript engine | Pass, pass, pass | Rebuild 1.70 to 1.78 ms; fifth sighting 43.1 to 44.9 ms ([PERF.md](docs/PERF.md)) |
 
-BLIND failed in the first round because its probe read mesh bounds, which in 5.25.1 always take in the origin. The probe was changed to read vertices; no threshold changed (D36). Since then 24 rounds have run, 195 of 195 passing ([docs/leaf](docs/leaf/2026-12-07-preview-runs.txt)). After the preview helpers were removed, run T passed all 9: C1 to CARD first, and PERF on a rerun with the lid open (the first try stalled while the Mac slept with its lid closed). C1 aims at the exact true wire points, so its 0.00 cm says the plumbing is right, not how well a person aims.
+BLIND failed in the first round because its probe read mesh bounds, which in 5.25.1 always take in the origin. The probe was changed to read vertices; no threshold changed (D36). Since then 24 rounds have run, 195 of 195 passing ([docs/leaf](docs/leaf/2026-12-07-preview-runs.txt)). After the preview helpers were removed, run T passed all 9: C1 to CARD first, and PERF on a rerun with the lid open (the first try stalled while the Mac slept with its lid closed). On the D56 code (band storage kept between rebuilds), C1 to CARD passed in run V, and PERF passed 4 of 6 times in runs U: the two failures came while the Mac ran on battery in Low Power Mode with a load average of 28 ([PERF.md](docs/PERF.md)). C1 aims at the exact true wire points, so its 0.00 cm says the plumbing is right, not how well a person aims.
 
 LEAF presses the pinch in code. The real hand path was checked once by hand with Lens Studio's simulated hand: five pinches took the Lens from start to ready, and the Undo and ladder buttons worked without counting as pinches (D43).
 
