@@ -369,3 +369,33 @@ if __name__ == "__main__":
     proven()
     built()
     print("wrote", len(os.listdir(OUT)), "slides to", OUT)
+
+
+def thumbnail():
+    """Devpost thumbnail, 3:2: dark plate with the title, the film frame bleeding off the right."""
+    im = Image.new("RGB", (1500, 1000), (10, 13, 18))
+    fr = Image.open(os.path.join(FR, "overview.jpg")).convert("RGB")
+    k = 1000 / fr.height
+    fr = fr.resize((round(fr.width * k), 1000), Image.LANCZOS)
+    x0 = 1500 - fr.width
+    # fade the frame's left edge into the plate
+    fade = Image.new("L", (fr.width, 1000), 255)
+    fd = ImageDraw.Draw(fade)
+    for i in range(160):
+        fd.line([(i, 0), (i, 1000)], fill=round(255 * i / 160))
+    im.paste(fr, (x0, 0), fade)
+    d = ImageDraw.Draw(im)
+    d.text((86, 262), "Clearance", font=f(128, DEMI), fill=(240, 242, 245))
+    d.text((92, 438), "Mind the line.", font=f(64, DEMI), fill=RED)
+    para(d, 92, 540, "The 10 ft rule, drawn on the ground for your ladder.", f(30, REG), 520, (190, 195, 204), 1.34)
+    y = 668
+    for c, word in [(RED, "Red"), (AMBER_FILL, "Amber"), (GREEN_FILL, "Clear")]:
+        dot(d, 104, y + 22, c, 14)
+        d.text((134, y), word, font=f(36, DEMI), fill=c)
+        y += 62
+    d.text((92, 900), "A Lens for Snap Spectacles", font=f(26, MED), fill=(150, 156, 166))
+    im.save(os.path.join(IMG, "thumbnail.png"), optimize=True)
+
+
+if __name__ == "__main__":
+    thumbnail()
