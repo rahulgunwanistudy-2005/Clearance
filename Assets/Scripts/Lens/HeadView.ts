@@ -8,6 +8,8 @@ import { AMBER, RED, WHITE } from "./Tokens";
 const CARD_DIST = 80;
 const CARD_DROP = 10;
 const FOLLOW_TAU = 0.35;
+/** The card holds still while a hand is on one of its buttons, and this long after, s. */
+const HOLD_S = 0.4;
 /** Arrow distance from the view centre, cm at ARROW_DEPTH. Pushed further out to clear the card. */
 const ARROW_RADIUS = 14;
 const ARROW_DEPTH = 60;
@@ -43,6 +45,10 @@ export class HeadView {
   private readonly arrow: CodeMesh;
   private readonly slots: { object: SceneObject; text: Text; id: ButtonId | null }[] = [];
   private shown = "";
+  /** How far the card's top edge sits above eye level as seen from the eye, radians. */
+  get topAngle(): number {
+    return Math.atan2(this.top - CARD_DROP, CARD_DIST);
+  }
   private placed = false;
   /** The card's outline in its own space, cm, kept from the last layout. */
   private top = 0;
@@ -50,8 +56,9 @@ export class HeadView {
   /** Where the arrow goes, cm on the plane ARROW_DEPTH in front of the eye. Set by placeArrow. */
   private ax = 0;
   private ay = 0;
+  private hold = 0;
 
-  constructor(root: SceneObject, mat: Material, textSize: number, onPress: (id: ButtonId) => void) {
+  constructor(root: SceneObject, mat: Material, textSize: number, font: Font | undefined, onPress: (id: ButtonId) => void) {
     this.dot = new CodeMesh(root, "Reticle", mat, WHITE);
     const d = discMesh(0.6);
     this.dot.set(d.pos, d.idx);
@@ -62,6 +69,7 @@ export class HeadView {
     this.card.setParent(root);
     const lo = this.child("CardLine", new vec3(0, 0, 0));
     this.line = lo.createComponent("Component.Text") as Text;
+    if (font) this.line.font = font;
     this.line.size = textSize;
     this.line.textFill.color = WHITE;
     this.line.layoutRect = Rect.create(-LINE_WIDTH / 2, LINE_WIDTH / 2, -2, 2);
@@ -77,6 +85,7 @@ export class HeadView {
       to.setParent(o);
       to.getTransform().setLocalPosition(new vec3(0, 0, 0.65));
       const text = to.createComponent("Component.Text") as Text;
+      if (font) text.font = font;
       text.size = textSize;
       text.textFill.color = WHITE;
       const slot = { object: o, text, id: null as ButtonId | null };
@@ -94,7 +103,8 @@ export class HeadView {
     return o;
   }
 
-  render(f: Frame, pos: vec3, rot: quat, dt: number): void {
+  /** aimed: the UI element a hand or the mouse is on this frame, or null. */
+  render(f: Frame, pos: vec3, rot: quat, dt: number, aimed: SceneObject | null): void {
     const fwd = rot.multiplyVec3(new vec3(0, 0, -1));
     const measuring = f.phase !== "ready";
     this.dot.object.enabled = measuring;
@@ -115,7 +125,11 @@ export class HeadView {
       this.placed = false;
       return;
     }
-    this.follow(pos, fwd, dt);
+    // A button that drifts away under the hand misses the press, so the card waits.
+    let onCard = false;
+    for (let i = 0; i < 2; i++) if (aimed !== null && this.slots[i].object === aimed) onCard = true;
+    this.hold = onCard ? HOLD_S : Math.max(0, this.hold - dt);
+    if (this.hold === 0 || !this.placed) this.follow(pos, fwd, dt);
     const text = f.message !== "" ? f.message : f.prompt;
     const key = text + "|" + f.buttons.join(",") + "|" + f.ladderCm;
     if (key === this.shown) return;

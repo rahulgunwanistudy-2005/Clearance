@@ -33,6 +33,7 @@
     chime: false
     crackle: false
     floorY: false
+    font: false
     humHigh: false
     humLow: false
     lineMaterial: false
@@ -51,6 +52,7 @@
       lineMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
       floorY: !<float> -160.000000
       textSize: !<float> 60.000000
+      font: !<reference.Font> 00000000-0000-0000-0000-000000000000
       humLow: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
       humHigh: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
       crackle: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
@@ -64,6 +66,7 @@
     - '// @input Asset.Material lineMaterial {"hint":"Unlit, additive, two-sided material with a Base Color"}'
     - '// @input float floorY = -160 {"hint":"Floor height in the preview, cm. On the glasses the first World Query hit replaces it"}'
     - '// @input float textSize = 220 {"hint":"Text size. 220 gives capitals about 2.2 cm tall on the card at 0.8 m (measured in the preview, D37)"}'
+    - '// @input Asset.Font font {"hint":"Font for the card and the signs. Atkinson Hyperlegible Next keeps 1, l, I and 0, O apart (D45)"}'
     - // @input Asset.AudioTrackAsset humLow
     - // @input Asset.AudioTrackAsset humHigh
     - // @input Asset.AudioTrackAsset crackle

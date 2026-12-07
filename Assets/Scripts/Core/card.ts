@@ -1,6 +1,9 @@
 import { Band } from "./clearance";
 import { Phase } from "./measure";
-import { metresDown, metresUp } from "./units";
+import { CM_PER_FT, feetDown, feetUp, metresDown, metresUp } from "./units";
+
+/** No-break space. */
+export const NB = "\u00a0";
 
 export type ButtonId = "undo" | "ladder" | "more" | "carry" | "tip";
 
@@ -18,16 +21,20 @@ export function measurePrompt(phase: Phase, sightings: number): string {
 export function readyLine(
   ladderCm: number, band: Band, measured: boolean, moveCm: number, clearCm: number, errCm: number
 ): string {
-  const ladder = `${Math.round(ladderCm / 100)} m ladder.`;
+  // Metres first, feet in brackets. Moves and error bars round up, clearances round down.
+  // A no-break space joins each number to its unit, so the wrapped card line never strands "ft".
+  const ladder = `${Math.round(ladderCm / 100)}${NB}m (${Math.round(ladderCm / CM_PER_FT)}${NB}ft) ladder.`;
+  const move = `${metresUp(moveCm)}${NB}m (${feetUp(moveCm)}${NB}ft)`;
   const past = measured ? "" : " Not measured past the poles.";
   if (band === "RED") {
-    return `${ladder} Red. Move ${metresUp(moveCm)} m from the line.${past} Call your utility.`;
+    return `${ladder} Red. Move ${move} from the line.${past} Call your utility.`;
   }
   if (band === "AMBER") {
-    return `${ladder} Amber. A tip from here reaches the sleeve. Move ${metresUp(moveCm)} m from the line.${past}`;
+    return `${ladder} Amber. A tip from here reaches the sleeve. Move ${move} from the line.${past}`;
   }
   if (!measured) return `${ladder} Not measured past the poles.`;
-  return `${ladder} Clear of the 10 ft rule by ${metresDown(clearCm)} m (+/-${metresUp(errCm)})`;
+  return `${ladder} Clear of the 10${NB}ft rule by ${metresDown(clearCm)}${NB}m (${feetDown(clearCm)}${NB}ft) ` +
+    `(+/-${metresUp(errCm)}${NB}m, ${feetUp(errCm)}${NB}ft)`;
 }
 
 /** At most two buttons at a time. "More" swaps the pair. */

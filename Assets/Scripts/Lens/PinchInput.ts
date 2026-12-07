@@ -7,9 +7,12 @@ export class PinchInput {
   private readonly right = new PressDetector();
   private readonly left = new PressDetector();
   private readonly mouse = new PressDetector();
+  /** The UI element a hand or the mouse is aimed at this frame, or null. Set by update. */
+  aimedUi: SceneObject | null = null;
 
   /** True on the frame a free pinch starts. */
   update(now: number): boolean {
+    this.aimedUi = null;
     const r = this.hand("right", InteractorInputType.RightHand, this.right, now);
     const l = this.hand("left", InteractorInputType.LeftHand, this.left, now);
     const m = global.deviceInfoSystem.isEditor() && this.mousePressed(now);
@@ -30,6 +33,11 @@ export class PinchInput {
 
   private aimsAtUi(type: InteractorInputType): boolean {
     const list = IK.InteractionManager.getInteractorsByType(type);
-    return !!list && list.length > 0 && list[0].currentInteractable !== null;
+    const target = !!list && list.length > 0 ? list[0].currentInteractable : null;
+    if (!target) return false;
+    // The interactable is a component; its object is the button's.
+    const c = target as { getSceneObject?: () => SceneObject };
+    if (!this.aimedUi) this.aimedUi = c.getSceneObject ? c.getSceneObject() : (target as unknown as SceneObject);
+    return true;
   }
 }

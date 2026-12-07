@@ -7,6 +7,9 @@ import { ClearanceEngine } from "../../Assets/Scripts/Core/engine";
 import { v3 } from "../../Assets/Scripts/Core/vec";
 import { EYE, TrueWire, lookAt, measure, rayTo, stand } from "./helpers";
 
+/** The card joins numbers to units with no-break spaces; compare as plain text. */
+const sp = (s: string): string => s.replace(/\u00a0/g, " ");
+
 const DT = 1 / 60;
 const REAL = () => new TrueWire(v3(-1750, 0, -400), v3(1750, 0, -400), 690, 18000);
 
@@ -55,11 +58,34 @@ describe("headless C2: bands under the feet", () => {
     e.step(stand(0, -300), DT);
     expect(e.frame.here.band).toBe("RED");
     expect(e.frame.here.moveCm).toBeGreaterThan(0);
-    expect(e.frame.prompt).toMatch(/^8 m ladder\. Red\. Move \d+\.\d m from the line\. Call your utility\.$/);
+    expect(sp(e.frame.prompt)).toMatch(/^8 m \(26 ft\) ladder\. Red\. Move \d+\.\d m \(\d+ ft\) from the line\. Call your utility\.$/);
     e.step(stand(0, 600), DT);
     console.log("C2 at 10 m:", e.frame.here.band, "mTip", e.frame.here.mTip.toFixed(1), "-", e.frame.prompt);
     expect(e.frame.here.band).toBe("GREEN");
-    expect(e.frame.prompt).toMatch(/^8 m ladder\. Clear of the 10 ft rule by \d+\.\d m \(\+\/-\d+\.\d\)$/);
+    expect(sp(e.frame.prompt)).toMatch(/^8 m \(26 ft\) ladder\. Clear of the 10 ft rule by \d+\.\d m \(\d+ ft\) \(\+\/-\d+\.\d m, \d+ ft\)$/);
+  });
+  it("after measuring, a stray pinch's message lasts 4 s, then the red line comes back", () => {
+    const e = ready(REAL());
+    e.step(stand(0, -300), DT);
+    const red = e.frame.prompt;
+    expect(red).toContain("Call your utility.");
+    expect(e.pinch({ o: v3(0, EYE, -300), d: v3(0, -1, 0) })).toBe(false);
+    e.step(stand(0, -300), DT);
+    expect(e.frame.message).not.toBe("");
+    for (let t = 0; t < 3.8; t += DT) e.step(stand(0, -300), DT);
+    expect(e.frame.message).not.toBe("");
+    for (let t = 0; t < 0.4; t += DT) e.step(stand(0, -300), DT);
+    expect(e.frame.message).toBe("");
+    expect(e.frame.prompt).toBe(red);
+  });
+  it("a button press clears a stray pinch's message", () => {
+    const e = ready(REAL());
+    e.step(stand(0, -300), DT);
+    e.pinch({ o: v3(0, EYE, -300), d: v3(0, -1, 0) });
+    expect(e.frame.message).not.toBe("");
+    e.press("ladder");
+    expect(e.frame.message).toBe("");
+    expect(e.frame.ladderCm).toBe(1000);
   });
   it("with the spec's a=1800 the error bar is too wide for 10 m to be green (DECISIONS D12)", () => {
     const e = ready();
@@ -89,7 +115,7 @@ describe("headless C2: bands under the feet", () => {
     const e = ready(REAL());
     e.step(stand(2300, 1500), DT);
     expect(e.frame.here.measured).toBe(false);
-    expect(e.frame.prompt).toBe("8 m ladder. Not measured past the poles.");
+    expect(sp(e.frame.prompt)).toBe("8 m (26 ft) ladder. Not measured past the poles.");
     e.step(stand(1800, -400), DT);
     expect(e.frame.prompt).toContain("Not measured past the poles. Call your utility.");
     e.step(stand(1800, 300), DT);

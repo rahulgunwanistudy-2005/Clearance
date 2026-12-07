@@ -25,6 +25,9 @@ export class ClearanceController extends BaseScriptComponent {
   @input
   @hint("Text size. 220 gives capitals about 2.2 cm tall on the card at 0.8 m (measured in the preview, D37)")
   textSize: number = 220;
+  @input
+  @hint("Font for the card and the signs. Atkinson Hyperlegible Next keeps 1, l, I and 0, O apart (D45)")
+  font!: Font;
   @input humLow!: AudioTrackAsset;
   @input humHigh!: AudioTrackAsset;
   @input crackle!: AudioTrackAsset;
@@ -113,8 +116,8 @@ export class ClearanceController extends BaseScriptComponent {
   private begin(): void {
     const root = this.getSceneObject();
     this.engine = new ClearanceEngine(this.floorY);
-    this.world = new WorldView(root, this.lineMaterial, this.textSize);
-    this.head = new HeadView(root, this.lineMaterial, this.textSize, (id) => this.engine.press(id));
+    this.world = new WorldView(root, this.lineMaterial, this.textSize, this.font);
+    this.head = new HeadView(root, this.lineMaterial, this.textSize, this.font, (id) => this.engine.press(id));
     this.tip = new TipView(root, this.lineMaterial);
     this.sound = new SoundView(root, this.humLow, this.humHigh, this.crackle, this.thud, this.chime);
     this.pinches = new PinchInput();
@@ -153,8 +156,8 @@ export class ClearanceController extends BaseScriptComponent {
     this.readPose();
     if (this.pinches.update(getTime())) this.pinchNow();
     const f = this.engine.step(this.pose, dt);
-    this.world.render(f, dt);
-    this.head.render(f, this.pos, this.rot, dt);
+    this.world.render(f, dt, this.pos, this.head.topAngle);
+    this.head.render(f, this.pos, this.rot, dt, this.pinches.aimedUi);
     this.tip.render(f, dt);
     this.sound.render(f);
   }

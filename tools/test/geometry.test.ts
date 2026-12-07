@@ -4,7 +4,11 @@ import { perturbDir, rayFloor, rayPlane } from "../../Assets/Scripts/Core/rays";
 import { gaussian, mulberry32 } from "../../Assets/Scripts/Core/rng";
 import { fromSpan, latOf, makeSpan, sOf, setSpan } from "../../Assets/Scripts/Core/span";
 import { dot, length, normalize, rotate, v3 } from "../../Assets/Scripts/Core/vec";
-import { metresDown, metresFeet, metresUp } from "../../Assets/Scripts/Core/units";
+import { feetDown, feetUp, metresDown, metresFeet, metresUp } from "../../Assets/Scripts/Core/units";
+import { NB, readyLine } from "../../Assets/Scripts/Core/card";
+
+/** The card joins numbers to units with no-break spaces; compare as plain text. */
+const sp = (s: string): string => s.replace(/\u00a0/g, " ");
 
 describe("rays", () => {
   it("hits the floor where trigonometry says", () => {
@@ -136,5 +140,23 @@ describe("vectors and units", () => {
     expect(metresUp(201)).toBe("2.1");
     expect(metresUp(210)).toBe("2.1");
     expect(metresDown(119)).toBe("1.1");
+    expect(feetUp(274.32)).toBe(9);
+    expect(feetUp(275)).toBe(10);
+    expect(feetDown(60)).toBe(1);
+    expect(feetDown(304.8)).toBe(10);
+  });
+  it("puts feet after every metre value on the card line", () => {
+    expect(sp(readyLine(800, "RED", true, 210, 0, 0))).toBe(
+      "8 m (26 ft) ladder. Red. Move 2.1 m (7 ft) from the line. Call your utility.");
+    expect(sp(readyLine(800, "GREEN", true, 0, 59, 68.4))).toBe(
+      "8 m (26 ft) ladder. Clear of the 10 ft rule by 0.5 m (1 ft) (+/-0.7 m, 3 ft)");
+    expect(sp(readyLine(1000, "AMBER", true, 290, 0, 0))).toBe(
+      "10 m (33 ft) ladder. Amber. A tip from here reaches the sleeve. Move 2.9 m (10 ft) from the line.");
+  });
+  it("joins every number to its unit with a no-break space, so a wrap never strands the unit", () => {
+    const line = readyLine(800, "GREEN", true, 0, 59, 68.4);
+    expect(line).not.toMatch(/\d (m|ft)\b/);
+    expect(line).toContain(`10${NB}ft rule`);
+    expect(readyLine(800, "RED", true, 210, 0, 0)).toContain(`2.1${NB}m (7${NB}ft)`);
   });
 });

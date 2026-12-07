@@ -73,7 +73,7 @@ export class FakeObject {
 export const factories: Record<string, (o: FakeObject) => any> = {
   "Component.RenderMeshVisual": () => ({}),
   "Component.Text": (o) => ({
-    text: "", size: 0, textFill: { color: null }, layoutRect: null, horizontalOverflow: 0, lineSpacing: 1, getSceneObject: () => o,
+    text: "", size: 0, textFill: { color: null }, layoutRect: null, horizontalOverflow: 0, lineSpacing: 1, font: null, getSceneObject: () => o,
     // Rough wrap: letter width and line height per unit of size, measured in the 5.25.1 preview at size 220.
     getBoundingBox(this: any) {
       const w = this.layoutRect ? this.layoutRect.right - this.layoutRect.left : Infinity;

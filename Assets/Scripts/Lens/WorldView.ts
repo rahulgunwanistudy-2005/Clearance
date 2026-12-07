@@ -13,6 +13,28 @@ const CARD_DIST = 80;
 const SIGN_NEAR = 100;
 /** Further than this it stops growing, so the pole signs (about 20 m off) do not spread over the span. */
 const SIGN_FAR = 1000;
+/** Air between the card's top edge and a sign's bottom edge, as seen from the eye, radians (2 degrees). */
+const SIGN_GAP = 0.035;
+/** Stalk width at the card's distance, cm. It scales like the sign. */
+const STALK_W = 0.3;
+/**
+ * Closer than this the wearer is already at the sign's spot and the ring at their feet says the
+ * same thing, so the sign and stalk hide. Without it a sign pinned where the wearer stands sits
+ * a few cm in front of the eye, over the card. cm, across the ground.
+ */
+const SIGN_HIDE = 150;
+
+/** A label fixed to a spot on the ground, floated up out of the card's way, on a thin stalk. */
+interface Sign {
+  object: SceneObject;
+  stalk: CodeMesh;
+  /** Bottom edge of the text in its own space, cm at scale 1. */
+  base: number;
+  x: number;
+  z: number;
+  ground: number;
+  on: boolean;
+}
 
 /** Everything fixed to the world: pole rings, ticks, sleeve, bands, the here-ring. */
 export class WorldView {
@@ -24,8 +46,8 @@ export class WorldView {
   private readonly bases: CodeMesh[] = [];
   private readonly ticks: CodeMesh[] = [];
   private readonly here: CodeMesh;
-  private readonly label: SceneObject;
-  private readonly ends: SceneObject[] = [];
+  private readonly label: Sign;
+  private readonly ends: Sign[] = [];
   private mesh: SleeveMesh | null = null;
   private wireVersion = -1;
   private bandsVersion = -1;
@@ -35,10 +57,11 @@ export class WorldView {
   private hereBand = "";
   private wasReady = false;
   private readonly textSize: number;
-  private readonly signScale = new Map<SceneObject, number>();
+  private readonly font: Font | undefined;
 
-  constructor(root: SceneObject, mat: Material, textSize: number) {
+  constructor(root: SceneObject, mat: Material, textSize: number, font?: Font) {
     this.textSize = textSize;
+    this.font = font;
     this.sleeve = new CodeMesh(root, "Sleeve", mat, dim(RED, 0.85));
     this.hair = new CodeMesh(root, "SleeveHairlines", mat, dim(RED, 0.25));
     this.bandRoot = global.scene.createSceneObject("Bands");
@@ -67,23 +90,41 @@ export class WorldView {
     const hr = ringMesh(20, 3);
     this.here = new CodeMesh(root, "HereRing", mat, GREEN);
     this.here.set(hr.pos, hr.idx);
-    this.label = this.sign(root, "WorkHere", "Work here", GREEN);
-    for (let i = 0; i < 2; i++) this.ends.push(this.sign(root, "PastPole" + i, "Not measured\npast the poles", WHITE));
+    this.label = this.sign(root, mat, "WorkHere", "Work here", GREEN);
+    // One line: above a 5-line amber card the SPECS display has room for one line of sign text.
+    // The sign stands 1 m past its pole, so "here" is past the poles.
+    for (let i = 0; i < 2; i++) {
+      this.ends.push(this.sign(root, mat, "PastPole" + i, "Not measured here", WHITE));
+    }
   }
 
-  private sign(root: SceneObject, name: string, words: string, color: vec4): SceneObject {
+  private sign(root: SceneObject, mat: Material, name: string, words: string, color: vec4): Sign {
     const o = global.scene.createSceneObject(name);
     o.setParent(root);
     const t = o.createComponent("Component.Text") as Text;
+    if (this.font) t.font = this.font;
     t.size = this.textSize;
+    t.lineSpacing = 0.7;
     t.text = words;
     t.textFill.color = color;
-    this.signScale.set(o, 1);
     o.enabled = false;
-    return o;
+    const stalk = new CodeMesh(root, name + "Stalk", mat, dim(color, 0.5));
+    stalk.set([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], [0, 1, 2, 0, 2, 3]);
+    stalk.object.enabled = false;
+    return { object: o, stalk, base: t.getBoundingBox().bottom, x: 0, z: 0, ground: 0, on: false };
   }
 
-  render(f: Frame, dt: number): void {
+  private show(s: Sign, on: boolean): void {
+    s.on = on;
+    s.object.enabled = on;
+    s.stalk.object.enabled = on;
+  }
+
+  /**
+   * eye: the wearer's head. cardTop: how far the card's top edge sits above eye level as seen
+   * from the eye, radians (HeadView.topAngle).
+   */
+  render(f: Frame, dt: number, eye: vec3, cardTop: number): void {
     const ready = f.phase === "ready";
     for (let i = 0; i < 2; i++) this.place(this.bases[i], i < f.markers.baseCount, f.markers.bases[i], 1);
     for (let i = 0; i < 5; i++) this.place(this.ticks[i], i < f.markers.sightCount, f.markers.sights[i], 0);
@@ -96,8 +137,8 @@ export class WorldView {
     if (!ready) {
       this.sleeve.object.enabled = false;
       this.hair.object.enabled = false;
-      this.label.enabled = false;
-      for (const e of this.ends) e.enabled = false;
+      this.show(this.label, false);
+      for (const e of this.ends) this.show(e, false);
       this.wasReady = false;
       return;
     }
@@ -106,8 +147,8 @@ export class WorldView {
     this.wasReady = true;
     this.drawIn(dt);
     this.bloom(dt);
-    this.faceWearer(this.label, f);
-    for (const e of this.ends) this.faceWearer(e, f);
+    this.placeSign(this.label, eye, cardTop);
+    for (const e of this.ends) this.placeSign(e, eye, cardTop);
     const flash = f.tip.contacted ? 1 : 0.85;
     this.sleeve.setColor(dim(RED, flash));
   }
@@ -163,35 +204,47 @@ export class WorldView {
     const mid = Math.floor(f.bands.stations.length / 2);
     const s = f.bands.stations[mid];
     const lat = f.bands.wAmber[mid] + 60;
-    this.label.enabled = lat > 60;
-    this.label.getTransform().setWorldPosition(
-      new vec3(fr.A.x + fr.u.x * s + fr.n.x * lat, fr.A.y + 20, fr.A.z + fr.u.z * s + fr.n.z * lat)
-    );
+    this.pinSign(this.label, fr.A.x + fr.u.x * s + fr.n.x * lat, fr.A.y, fr.A.z + fr.u.z * s + fr.n.z * lat);
+    this.show(this.label, lat > 60);
     for (let i = 0; i < 2; i++) {
       const e = i === 0 ? -100 : fr.S + 100;
-      this.ends[i].enabled = true;
-      this.ends[i].getTransform().setWorldPosition(new vec3(fr.A.x + fr.u.x * e, fr.A.y + 60, fr.A.z + fr.u.z * e));
+      this.pinSign(this.ends[i], fr.A.x + fr.u.x * e, fr.A.y, fr.A.z + fr.u.z * e);
+      this.show(this.ends[i], true);
     }
   }
 
+  private pinSign(s: Sign, x: number, ground: number, z: number): void {
+    s.x = x;
+    s.ground = ground;
+    s.z = z;
+  }
+
   /**
-   * Turns a sign toward the wearer and scales it so its letters look as tall as the card's.
+   * Turns a sign toward the wearer, scales it so its letters look as tall as the card's, and
+   * lifts it until its bottom edge sits just above the card's top edge as seen from the eye.
+   * The card is fixed to the head, so a sign low in the view would always be behind it.
    * Scales the transform, not Text.size: in 5.25.1 a size above 800 reads back as 800.
    */
-  private faceWearer(o: SceneObject, f: Frame): void {
-    const t = o.getTransform();
-    const p = t.getWorldPosition();
-    const dx = f.here.pos.x - p.x;
-    const dz = f.here.pos.z - p.z;
-    const d2 = dx * dx + dz * dz;
-    if (d2 > 1) t.setWorldRotation(quat.lookAt(new vec3(dx, 0, dz), vec3.up()));
-    const want = Math.min(SIGN_FAR, Math.max(SIGN_NEAR, Math.sqrt(d2))) / CARD_DIST;
-    const now = this.signScale.get(o) as number;
-    // Only on a real change, so there is no new vec3 every frame.
-    if (Math.abs(want - now) > 0.05 * now) {
-      this.signScale.set(o, want);
-      t.setLocalScale(new vec3(want, want, want));
-    }
+  private placeSign(s: Sign, eye: vec3, cardTop: number): void {
+    if (!s.on) return;
+    const dx = eye.x - s.x;
+    const dz = eye.z - s.z;
+    const d = Math.sqrt(dx * dx + dz * dz);
+    const near = d < SIGN_HIDE;
+    s.object.enabled = !near;
+    s.stalk.object.enabled = !near;
+    if (near) return;
+    const k = Math.min(SIGN_FAR, Math.max(SIGN_NEAR, d)) / CARD_DIST;
+    const bottom = Math.max(s.ground + 20, eye.y + d * Math.tan(cardTop + SIGN_GAP));
+    const turn = d > 1 ? quat.lookAt(new vec3(dx, 0, dz), vec3.up()) : s.object.getTransform().getWorldRotation();
+    const t = s.object.getTransform();
+    t.setLocalScale(new vec3(k, k, k));
+    t.setWorldRotation(turn);
+    t.setWorldPosition(new vec3(s.x, bottom - s.base * k, s.z));
+    const st = s.stalk.object.getTransform();
+    st.setWorldPosition(new vec3(s.x, s.ground, s.z));
+    st.setWorldRotation(turn);
+    st.setLocalScale(new vec3(STALK_W * k, Math.max(1, bottom - s.ground - 10), 1));
   }
 
   private bloom(dt: number): void {

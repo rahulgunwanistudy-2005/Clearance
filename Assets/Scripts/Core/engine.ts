@@ -3,12 +3,16 @@ import { Bands, makeBands, stripMeshes } from "./bands";
 import { ButtonId, cardButtons, measurePrompt, readyLine } from "./card";
 import { Band, classify, makeVerdict, moveHint } from "./clearance";
 import { Config, DEFAULT_LADDER_CM, LADDERS_CM, defaultConfig } from "./constants";
-import { MeasurementSession, Phase } from "./measure";
+import { MSG, MeasurementSession, Phase } from "./measure";
 import { pointPolyline } from "./geometry";
 import { Ray } from "./rays";
 import { TipRun, thetaAt, tipRun } from "./tip";
+import { feetDown, feetUp } from "./units";
 import { Quat, Vec3, rotate, v3 } from "./vec";
 import { Wire, makeWire } from "./wire";
+
+/** How long a turned-away pinch's message stays up after measuring, s. */
+const MESSAGE_S = 4;
 
 export interface Pose {
   pos: Vec3;
@@ -56,6 +60,8 @@ export class ClearanceEngine {
   private builtWire = -1;
   private builtL = -1;
   private textKey = NaN;
+  /** How long the current card message has been up, s. */
+  private msgT = 0;
   private textBand: Band = "GREEN";
 
   constructor(floorY: number, cfg: Config = defaultConfig()) {
@@ -145,6 +151,8 @@ export class ClearanceEngine {
   }
 
   press(id: ButtonId): void {
+    // A button press answers whatever a stray pinch said. "One sighting looks off" stays until Undo.
+    if (this.session.message !== MSG.off) this.session.message = "";
     if (id === "undo") this.undo();
     else if (id === "ladder") this.nextLadder();
     else if (id === "carry") this.setCarry(!this.frame.carrying);
@@ -180,6 +188,7 @@ export class ClearanceEngine {
     this.updateHum(pose, dt);
     this.updateArrow(pose);
     this.updateTip(dt);
+    this.expireMessage(dt);
     this.updateText();
     return f;
   }
@@ -263,12 +272,29 @@ export class ClearanceEngine {
     this.frame.tip.landed = false;
   }
 
+  /**
+   * After measuring, a pinch that is turned away (too low, past the poles) shows why for
+   * MESSAGE_S, then the band line comes back. Otherwise one stray pinch could hide
+   * "Call your utility." until the next pinch.
+   */
+  private expireMessage(dt: number): void {
+    const f = this.frame;
+    if (f.message === "" || f.message === MSG.off) return;
+    this.msgT += dt;
+    if (this.msgT < MESSAGE_S) return;
+    this.session.message = this.session.flagged ? MSG.off : "";
+    f.message = this.session.message;
+  }
+
   /** Text is rebuilt only when a shown digit changes. */
   private updateText(): void {
     const f = this.frame;
     const clear = Math.min(f.here.mUp, f.here.mTip);
-    const shown = f.here.band === "GREEN" ? Math.floor(clear / 10 + 1e-9) : Math.ceil(f.here.moveCm / 10 - 1e-9);
-    const key = shown * 2 + (f.here.measured ? 1 : 0);
+    const green = f.here.band === "GREEN";
+    const shown = green ? Math.floor(clear / 10 + 1e-9) : Math.ceil(f.here.moveCm / 10 - 1e-9);
+    // A feet step can fall inside one 0.1 m step, so the feet are part of the key too.
+    const ft = green ? feetDown(clear) : feetUp(f.here.moveCm);
+    const key = (shown * 4096 + ft) * 2 + (f.here.measured ? 1 : 0);
     if (key === this.textKey && f.here.band === this.textBand) return;
     this.textKey = key;
     this.textBand = f.here.band;
@@ -283,6 +309,7 @@ export class ClearanceEngine {
     const s = this.session;
     f.phase = s.phase;
     f.message = s.message;
+    this.msgT = 0;
     f.markers.baseCount = s.baseCount;
     f.markers.sightCount = s.sightCount;
     f.sleeveR = s.sleeveR;

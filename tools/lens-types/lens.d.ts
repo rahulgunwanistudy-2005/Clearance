@@ -28,10 +28,11 @@ declare class RenderMeshVisual { mesh: RenderMesh; mainMaterial: Material }
 declare class Rect { left: number; right: number; bottom: number; top: number; static create(l: number, r: number, b: number, t: number): Rect }
 declare enum HorizontalOverflow { Overflow, Truncate, Wrap }
 declare class Text {
-  text: string; size: number; textFill: { color: vec4 }; layoutRect: Rect; horizontalOverflow: HorizontalOverflow; lineSpacing: number;
+  text: string; size: number; textFill: { color: vec4 }; layoutRect: Rect; horizontalOverflow: HorizontalOverflow; lineSpacing: number; font: Font;
   getBoundingBox(): Rect; getSceneObject(): SceneObject;
 }
 declare class AudioTrackAsset {}
+declare class Font {}
 declare namespace Audio { enum PlaybackMode { LowPower, LowLatency } }
 declare class AudioComponent {
   audioTrack: AudioTrackAsset; volume: number; playbackMode: Audio.PlaybackMode;
