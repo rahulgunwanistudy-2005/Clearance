@@ -25,11 +25,16 @@
   VersionPrerelease: ""
   UpdateOrder: 0
   RunInEditor: false
-  ComponentUid: 00000000-0000-0000-0000-000000000000
+  ComponentUid: 8b855b97-63d2-4c05-9868-152929823303
   ExportUid: 00000000-0000-0000-0000-000000000000
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
-    {}
+    a: false
+    floorY: false
+    halfSpan: false
+    low: false
+    poleZ: false
+    wireMaterial: false
   ScriptTypesHidden:
     {}
   ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
@@ -39,10 +44,19 @@
   Attachments:
     []
   DefaultScriptInputs:
-    -
-      {}
+    - wireMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      floorY: !<float> -160.000000
+      poleZ: !<float> -600.000000
+      halfSpan: !<float> 1750.000000
+      low: !<float> 690.000000
+      a: !<float> 18000.000000
   ScriptTypes:
     -
       {}
   InputLines:
-    []
+    - // @input Asset.Material wireMaterial
+    - // @input float floorY = -160
+    - // @input float poleZ = -600
+    - // @input float halfSpan = 1750
+    - '// @input float low = 690 {"hint":"Lowest point above the floor, cm"}'
+    - '// @input float a = 18000 {"hint":"Catenary a. 18000 is an ordinary sag. See docs/DECISIONS.md D12"}'

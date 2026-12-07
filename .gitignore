@@ -45,3 +45,10 @@ capture/
 # Lens Studio ships a .gitattributes that sends Assets/ and Packages/ through Git LFS.
 # This repo does not use LFS (D34), so it stays out.
 .gitattributes
+
+# Added by Lens Studio (LEAF plugin)
+leaf_plugin_settings.json
+
+# Scratch dump written by the Lens Studio MCP VirtualScene tool
+.virtual-scene.json
+.virtual-scene.runtime.json

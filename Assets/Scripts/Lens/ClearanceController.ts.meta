@@ -25,11 +25,19 @@
   VersionPrerelease: ""
   UpdateOrder: 0
   RunInEditor: false
-  ComponentUid: 00000000-0000-0000-0000-000000000000
+  ComponentUid: a4c2ac72-9325-4567-a06d-72186fdb6c24
   ExportUid: 00000000-0000-0000-0000-000000000000
   PackagePolicy: CanBeUnpacked
   ScriptInputsHidden:
-    {}
+    cameraObject: false
+    chime: false
+    crackle: false
+    floorY: false
+    humHigh: false
+    humLow: false
+    lineMaterial: false
+    textSize: false
+    thud: false
   ScriptTypesHidden:
     {}
   ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
@@ -39,10 +47,25 @@
   Attachments:
     []
   DefaultScriptInputs:
-    -
-      {}
+    - cameraObject: !<reference.SceneObject> 00000000-0000-0000-0000-000000000000
+      lineMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      floorY: !<float> -160.000000
+      textSize: !<float> 60.000000
+      humLow: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      humHigh: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      crackle: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      thud: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      chime: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
   ScriptTypes:
     -
       {}
   InputLines:
-    []
+    - '// @input SceneObject cameraObject {"hint":"The main camera object"}'
+    - '// @input Asset.Material lineMaterial {"hint":"Unlit, additive, two-sided material with a Base Color"}'
+    - '// @input float floorY = -160 {"hint":"Floor height in the preview, cm. On the glasses the first World Query hit replaces it"}'
+    - '// @input float textSize = 220 {"hint":"Text size. 220 gives capitals about 2.2 cm tall on the card at 0.8 m (measured in the preview, D37)"}'
+    - // @input Asset.AudioTrackAsset humLow
+    - // @input Asset.AudioTrackAsset humHigh
+    - // @input Asset.AudioTrackAsset crackle
+    - // @input Asset.AudioTrackAsset thud
+    - // @input Asset.AudioTrackAsset chime
