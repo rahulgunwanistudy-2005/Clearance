@@ -10,7 +10,7 @@ declare class vec3 {
 declare class vec4 { constructor(x: number, y: number, z: number, w: number); x: number; y: number; z: number; w: number }
 declare class quat {
   x: number; y: number; z: number; w: number;
-  multiply(q: quat): quat; multiplyVec3(v: vec3): vec3;
+  multiply(q: quat): quat; multiplyVec3(v: vec3): vec3; invert(): quat;
   static quatIdentity(): quat; static lookAt(forward: vec3, up: vec3): quat; static angleAxis(a: number, axis: vec3): quat;
 }
 declare class Transform {
@@ -28,7 +28,7 @@ declare class RenderMeshVisual { mesh: RenderMesh; mainMaterial: Material }
 declare class Rect { left: number; right: number; bottom: number; top: number; static create(l: number, r: number, b: number, t: number): Rect }
 declare enum HorizontalOverflow { Overflow, Truncate, Wrap }
 declare class Text {
-  text: string; size: number; textFill: { color: vec4 }; layoutRect: Rect; horizontalOverflow: HorizontalOverflow;
+  text: string; size: number; textFill: { color: vec4 }; layoutRect: Rect; horizontalOverflow: HorizontalOverflow; lineSpacing: number;
   getBoundingBox(): Rect; getSceneObject(): SceneObject;
 }
 declare class AudioTrackAsset {}

@@ -41,6 +41,8 @@ class Quat {
       this.w * b.y - this.x * b.z + this.y * b.w + this.z * b.x,
       this.w * b.z + this.x * b.y - this.y * b.x + this.z * b.w);
   }
+  /** Unit quaternions only, as Lens hands out. */
+  invert() { return new Quat(this.w, -this.x, -this.y, -this.z); }
   multiplyVec3(v: Vec3) {
     const q = new Vec3(this.x, this.y, this.z);
     const t = cross(q, v).uniformScale(2);
@@ -71,12 +73,12 @@ export class FakeObject {
 export const factories: Record<string, (o: FakeObject) => any> = {
   "Component.RenderMeshVisual": () => ({}),
   "Component.Text": (o) => ({
-    text: "", size: 0, textFill: { color: null }, layoutRect: null, horizontalOverflow: 0, getSceneObject: () => o,
+    text: "", size: 0, textFill: { color: null }, layoutRect: null, horizontalOverflow: 0, lineSpacing: 1, getSceneObject: () => o,
     // Rough wrap: letter width and line height per unit of size, measured in the 5.25.1 preview at size 220.
     getBoundingBox(this: any) {
       const w = this.layoutRect ? this.layoutRect.right - this.layoutRect.left : Infinity;
       const lines = Math.max(1, Math.ceil((this.text.length * this.size * 0.0096) / w));
-      const h = lines * this.size * 0.0284;
+      const h = lines * this.size * 0.0284 * this.lineSpacing;
       return { left: -Math.min(w, 99) / 2, right: Math.min(w, 99) / 2, bottom: -h / 2, top: h / 2 };
     },
   }),

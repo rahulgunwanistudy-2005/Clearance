@@ -7,6 +7,12 @@ import { AMBER, GREEN, RED, WHITE, bandColor, dim } from "./Tokens";
 
 const DRAW_IN_S = 1.2;
 const BLOOM_S = 0.6;
+/** Signs are sized to look as tall as the card's text, which sits this far from the eye, cm. */
+const CARD_DIST = 80;
+/** Closer than this a sign stops shrinking, cm. */
+const SIGN_NEAR = 100;
+/** Further than this it stops growing, so the pole signs (about 20 m off) do not spread over the span. */
+const SIGN_FAR = 1000;
 
 /** Everything fixed to the world: pole rings, ticks, sleeve, bands, the here-ring. */
 export class WorldView {
@@ -28,8 +34,11 @@ export class WorldView {
   private bloomT = 0;
   private hereBand = "";
   private wasReady = false;
+  private readonly textSize: number;
+  private readonly signScale = new Map<SceneObject, number>();
 
-  constructor(root: SceneObject, mat: Material) {
+  constructor(root: SceneObject, mat: Material, textSize: number) {
+    this.textSize = textSize;
     this.sleeve = new CodeMesh(root, "Sleeve", mat, dim(RED, 0.85));
     this.hair = new CodeMesh(root, "SleeveHairlines", mat, dim(RED, 0.25));
     this.bandRoot = global.scene.createSceneObject("Bands");
@@ -59,15 +68,17 @@ export class WorldView {
     this.here = new CodeMesh(root, "HereRing", mat, GREEN);
     this.here.set(hr.pos, hr.idx);
     this.label = this.sign(root, "WorkHere", "Work here", GREEN);
-    for (let i = 0; i < 2; i++) this.ends.push(this.sign(root, "PastPole" + i, "Not measured past the poles", WHITE));
+    for (let i = 0; i < 2; i++) this.ends.push(this.sign(root, "PastPole" + i, "Not measured\npast the poles", WHITE));
   }
 
   private sign(root: SceneObject, name: string, words: string, color: vec4): SceneObject {
     const o = global.scene.createSceneObject(name);
     o.setParent(root);
     const t = o.createComponent("Component.Text") as Text;
+    t.size = this.textSize;
     t.text = words;
     t.textFill.color = color;
+    this.signScale.set(o, 1);
     o.enabled = false;
     return o;
   }
@@ -163,12 +174,24 @@ export class WorldView {
     }
   }
 
+  /**
+   * Turns a sign toward the wearer and scales it so its letters look as tall as the card's.
+   * Scales the transform, not Text.size: in 5.25.1 a size above 800 reads back as 800.
+   */
   private faceWearer(o: SceneObject, f: Frame): void {
     const t = o.getTransform();
     const p = t.getWorldPosition();
     const dx = f.here.pos.x - p.x;
     const dz = f.here.pos.z - p.z;
-    if (dx * dx + dz * dz > 1) t.setWorldRotation(quat.lookAt(new vec3(dx, 0, dz), vec3.up()));
+    const d2 = dx * dx + dz * dz;
+    if (d2 > 1) t.setWorldRotation(quat.lookAt(new vec3(dx, 0, dz), vec3.up()));
+    const want = Math.min(SIGN_FAR, Math.max(SIGN_NEAR, Math.sqrt(d2))) / CARD_DIST;
+    const now = this.signScale.get(o) as number;
+    // Only on a real change, so there is no new vec3 every frame.
+    if (Math.abs(want - now) > 0.05 * now) {
+      this.signScale.set(o, want);
+      t.setLocalScale(new vec3(want, want, want));
+    }
   }
 
   private bloom(dt: number): void {

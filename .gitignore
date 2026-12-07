@@ -52,3 +52,7 @@ leaf_plugin_settings.json
 # Scratch dump written by the Lens Studio MCP VirtualScene tool
 .virtual-scene.json
 .virtual-scene.runtime.json
+
+# Lens Studio MCP hand-simulation helper; the saved scene does not use it (D43)
+Packages/AiPreviewAgentInteract.lspkg
+Packages/AiPreviewAgentInteract.lspkg.meta

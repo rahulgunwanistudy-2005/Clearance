@@ -113,7 +113,7 @@ export class ClearanceController extends BaseScriptComponent {
   private begin(): void {
     const root = this.getSceneObject();
     this.engine = new ClearanceEngine(this.floorY);
-    this.world = new WorldView(root, this.lineMaterial);
+    this.world = new WorldView(root, this.lineMaterial, this.textSize);
     this.head = new HeadView(root, this.lineMaterial, this.textSize, (id) => this.engine.press(id));
     this.tip = new TipView(root, this.lineMaterial);
     this.sound = new SoundView(root, this.humLow, this.humHigh, this.crackle, this.thud, this.chime);
