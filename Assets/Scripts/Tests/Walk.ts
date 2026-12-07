@@ -82,10 +82,17 @@ export class Walk {
     return lowestPoint(this.frame.wire.cat, this.frame.wire.frame.S).y;
   }
 
-  /** Lowest corner of the drawn sleeve mesh, world cm. */
+  /**
+   * Lowest vertex of the drawn sleeve mesh, world cm (the sleeve object sits at the origin).
+   * Reads the vertices, not aabbMin: in Lens Studio 5.25.1 the bounds of a MeshBuilder mesh
+   * always take in the origin, so aabbMin.y read 0 for a sleeve that was 115 cm up (D36).
+   */
   get sleeveBottom(): number {
     const v = this.lens.sleeveObject.getComponent("Component.RenderMeshVisual") as RenderMeshVisual;
-    return v.mesh.aabbMin.y;
+    const p = v.mesh.getVertexDataForAttribute("position");
+    let low = Infinity;
+    for (let i = 1; i < p.length; i += 3) if (p[i] < low) low = p[i];
+    return low;
   }
 
   done(): void {

@@ -6,9 +6,15 @@ import { CodeMesh, chevronMesh, discMesh } from "./Meshes";
 import { AMBER, RED, WHITE } from "./Tokens";
 
 const CARD_DIST = 80;
-const CARD_DROP = 15;
+const CARD_DROP = 10;
 const FOLLOW_TAU = 0.35;
 const ARROW_RADIUS = 14;
+/** The card line wraps inside this width, cm. At 2.2 cm capitals one line holds about 20 letters. */
+const LINE_WIDTH = 44;
+/** Buttons are stacked, not side by side: two labels at full size are wider than the view. */
+const BUTTON_W = 40;
+const BUTTON_H = 6.5;
+const GAP = 1.5;
 
 function label(id: ButtonId, f: Frame): string {
   if (id === "undo") return "Undo";
@@ -40,15 +46,17 @@ export class HeadView {
     this.arrow.set(c.pos, c.idx);
     this.card = global.scene.createSceneObject("StepCard");
     this.card.setParent(root);
-    const lo = this.child("CardLine", new vec3(0, 4, 0));
+    const lo = this.child("CardLine", new vec3(0, 0, 0));
     this.line = lo.createComponent("Component.Text") as Text;
     this.line.size = textSize;
     this.line.textFill.color = WHITE;
+    this.line.layoutRect = Rect.create(-LINE_WIDTH / 2, LINE_WIDTH / 2, -2, 2);
+    this.line.horizontalOverflow = HorizontalOverflow.Wrap;
     for (let i = 0; i < 2; i++) {
       const o = this.child("CardButton" + i, new vec3(0, -2, 0));
       const b = o.createComponent(Button.getTypeName()) as Button;
       b.setVariant({ theme: "System3", shape: "Capsule", style: "Ghost" });
-      b.size = new vec3(18, 6, 1);
+      b.size = new vec3(BUTTON_W, BUTTON_H, 1);
       b.initialize();
       const to = global.scene.createSceneObject("Label");
       to.setParent(o);
@@ -97,13 +105,18 @@ export class HeadView {
     if (key === this.shown) return;
     this.shown = key;
     this.line.text = text;
+    // The buttons stay at the card's anchor and the wrapped line grows upward from just above
+    // them, so a long red or amber line does not push the buttons out of view.
+    const lo = this.line.getSceneObject().getTransform();
+    lo.setLocalPosition(new vec3(0, 0, 0));
+    const lift = BUTTON_H / 2 + GAP - this.line.getBoundingBox().bottom;
+    lo.setLocalPosition(new vec3(0, lift, 0));
     for (let i = 0; i < 2; i++) {
       const s = this.slots[i];
       s.id = i < f.buttons.length ? f.buttons[i] : null;
       s.object.enabled = s.id !== null;
       if (s.id) s.text.text = label(s.id, f);
-      const x = f.buttons.length === 2 ? (i === 0 ? -10 : 10) : 0;
-      s.object.getTransform().setLocalPosition(new vec3(x, -2, 0));
+      s.object.getTransform().setLocalPosition(new vec3(0, -i * (BUTTON_H + GAP), 0));
     }
   }
 

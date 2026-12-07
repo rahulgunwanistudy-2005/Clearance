@@ -23,8 +23,8 @@ export class ClearanceController extends BaseScriptComponent {
   @hint("Floor height in the preview, cm. On the glasses the first World Query hit replaces it")
   floorY: number = -160;
   @input
-  @hint("Text size. Tune until capitals are at least 2.2 cm tall at 0.8 m")
-  textSize: number = 60;
+  @hint("Text size. 220 gives capitals about 2.2 cm tall on the card at 0.8 m (measured in the preview, D37)")
+  textSize: number = 220;
   @input humLow!: AudioTrackAsset;
   @input humHigh!: AudioTrackAsset;
   @input crackle!: AudioTrackAsset;

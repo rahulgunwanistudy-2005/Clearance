@@ -70,7 +70,16 @@ export class FakeObject {
 }
 export const factories: Record<string, (o: FakeObject) => any> = {
   "Component.RenderMeshVisual": () => ({}),
-  "Component.Text": (o) => ({ text: "", size: 0, textFill: { color: null }, getSceneObject: () => o }),
+  "Component.Text": (o) => ({
+    text: "", size: 0, textFill: { color: null }, layoutRect: null, horizontalOverflow: 0, getSceneObject: () => o,
+    // Rough wrap: letter width and line height per unit of size, measured in the 5.25.1 preview at size 220.
+    getBoundingBox(this: any) {
+      const w = this.layoutRect ? this.layoutRect.right - this.layoutRect.left : Infinity;
+      const lines = Math.max(1, Math.ceil((this.text.length * this.size * 0.0096) / w));
+      const h = lines * this.size * 0.0284;
+      return { left: -Math.min(w, 99) / 2, right: Math.min(w, 99) / 2, bottom: -h / 2, top: h / 2 };
+    },
+  }),
   "Component.AudioComponent": () => ({
     playing: false, volume: 1, spatialAudio: { positionEffect: {}, distanceEffect: {} },
     play(this: any) { this.playing = true; }, stop(this: any) { this.playing = false; }, isPlaying(this: any) { return this.playing; },
@@ -91,7 +100,8 @@ class Builder {
   getMesh() { return this.mesh; }
   updateMesh() {
     if (!this.isValid()) throw new Error("bad mesh");
-    const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+    // Lens Studio 5.25.1 bounds always take in the origin (D36), so the fake starts from 0 too.
+    const lo = [0, 0, 0], hi = [0, 0, 0];
     for (let k = 0; k < this.v.length; k += 8) for (let c = 0; c < 3; c++) {
       lo[c] = Math.min(lo[c], this.v[k + c]); hi[c] = Math.max(hi[c], this.v[k + c]);
     }
@@ -99,6 +109,13 @@ class Builder {
     this.mesh.aabbMax = new Vec3(hi[0], hi[1], hi[2]);
     this.mesh.triangles = this.i.length / 3;
     this.mesh.vertices = this.v;
+    const v = this.v;
+    this.mesh.getVertexDataForAttribute = (name: string) => {
+      if (name !== "position") throw new Error("fake has only position");
+      const out = new Float32Array((v.length / 8) * 3);
+      for (let k = 0, j = 0; k < v.length; k += 8) { out[j++] = v[k]; out[j++] = v[k + 1]; out[j++] = v[k + 2]; }
+      return out;
+    };
   }
 }
 
@@ -128,6 +145,8 @@ g.quat = Quat;
 g.Material = Mat;
 g.MeshBuilder = Builder;
 g.MeshTopology = { Triangles: 0 };
+g.Rect = { create: (left: number, right: number, bottom: number, top: number) => ({ left, right, bottom, top }) };
+g.HorizontalOverflow = { Overflow: 0, Truncate: 1, Wrap: 2 };
 g.MeshIndexType = { UInt16: 1 };
 g.Audio = { PlaybackMode: { LowLatency: 1 } };
 g.BaseScriptComponent = Base;

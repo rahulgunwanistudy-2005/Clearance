@@ -22,10 +22,15 @@ declare class SceneObject {
   setParent(p: SceneObject): void; getTransform(): Transform;
   createComponent(type: string): any; getComponent(type: string): any;
 }
-declare class RenderMesh { aabbMin: vec3; aabbMax: vec3 }
+declare class RenderMesh { aabbMin: vec3; aabbMax: vec3; getVertexDataForAttribute(name: string): Float32Array }
 declare class Material { clone(): Material; mainPass: { baseColor: vec4 } }
 declare class RenderMeshVisual { mesh: RenderMesh; mainMaterial: Material }
-declare class Text { text: string; size: number; textFill: { color: vec4 }; getSceneObject(): SceneObject }
+declare class Rect { left: number; right: number; bottom: number; top: number; static create(l: number, r: number, b: number, t: number): Rect }
+declare enum HorizontalOverflow { Overflow, Truncate, Wrap }
+declare class Text {
+  text: string; size: number; textFill: { color: vec4 }; layoutRect: Rect; horizontalOverflow: HorizontalOverflow;
+  getBoundingBox(): Rect; getSceneObject(): SceneObject;
+}
 declare class AudioTrackAsset {}
 declare namespace Audio { enum PlaybackMode { LowPower, LowLatency } }
 declare class AudioComponent {
