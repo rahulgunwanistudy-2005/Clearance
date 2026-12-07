@@ -17,11 +17,11 @@ What was done in Lens Studio 5.25.1 on 2026-12-07, through the Lens Studio MCP t
 | `LeafTests` | `LeafIndex` | none |
 
 5. `Camera Object` also has an Audio Listener, so the hum is spatial (D39).
-6. The Lens Studio MCP tools added `AiPreviewAgent Handler` and `Packages/AiPreviewAgentInspect.lspkg`. Remove both before publishing (D39). Simulating hands added `Packages/AiPreviewAgentInteract.lspkg`, which is kept out of git; remove it too (D43).
+6. The Lens Studio MCP tools added `AiPreviewAgent Handler` and two packages, `AiPreviewAgentInspect.lspkg` and `AiPreviewAgentInteract.lspkg`. All three were removed on 7 Dec 2026 (D39, D43). Using the MCP query or simulated-hand tools again puts them back; remove them again before publishing.
 
 The names `Clearance` and `StandIn` are used by the tests.
 
-Preview: SPECS 27, Interactive, Sunlit Room. The Lens starts with no errors and registers all 8 LEAF scenarios.
+Preview: SPECS 27, Interactive, Sunlit Room. The Lens starts with no errors and registers all 9 LEAF scenarios.
 
 ## The five "check first" items, as found
 
@@ -35,8 +35,7 @@ Preview: SPECS 27, Interactive, Sunlit Room. The Lens starts with no errors and 
 
 ## Seen in the preview, not yet acted on
 
-- On a diagonal the amber edge arrow can sit on the end of a pole sign. The arrow avoids the card, not the signs (D50).
-- On the green card the +/- (2 sigma) can be larger than the "Clear by" number. The number is already past a sleeve that holds 2 sigma (D16, D46). Check what a reader makes of it before filming.
+None left from the preview. What only the glasses can show is in [LIMITS.md](LIMITS.md).
 
-Fixed since the first runs: world signs behind the card (D44), presses missed on a drifting card (D48), stray-pinch messages that stayed (D47), the default font (D45), no feet on the card (D46).
+Fixed since the first runs: the edge arrow on a pole sign (D52), a green +/- that read as a deduction (now "already counted", D53), world signs behind the card (D44), presses missed on a drifting card (D48), stray-pinch messages that stayed (D47), the default font (D45), no feet on the card (D46).
 - The Preview panel in this workspace is docked as a tall narrow strip (1392 by 3751), so the screenshots in `docs/img/` are narrow.

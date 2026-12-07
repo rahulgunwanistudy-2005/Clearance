@@ -600,3 +600,127 @@ I 07:52:57.764 PASSED: BLIND
 I 07:52:58.607 RUNS: CARD with args: []
 I 07:53:01.181 CARD ladder after press, cm: 1000
 I 07:53:01.183 PASSED: CARD
+
+== Runs Q, R, S: final code, the edge arrow wins over a world sign it covers, band rebuild skips wire pieces out of reach, fade ramp of two texels, green line says the error bar is already counted, PERF scenario added (D51 to D55) ==
+-- Run Q --
+I 11:40:26.859 RUNS: C1 with args: []
+I 11:40:29.034 C1 lowest point error cm: 0.00, sigma 34.2
+I 11:40:29.035 PASSED: C1
+I 11:40:30.121 RUNS: C2 with args: []
+I 11:40:32.355 C2 at 1 m: RED, move 303 cm
+I 11:40:32.388 C2 at 10 m: GREEN, tip margin 11.7 cm
+I 11:40:32.389 PASSED: C2
+I 11:40:33.259 RUNS: C3 with args: []
+I 11:40:37.522 C3 amber width at 6, 8, 10 m: 1457, 1972, 2444
+I 11:40:37.523 PASSED: C3
+I 11:40:40.082 RUNS: C4 with args: []
+I 11:40:51.978 C4 hum gain from 0.000 to 1.000, peak in RED
+I 11:40:51.979 PASSED: C4
+I 11:40:53.023 RUNS: C5 with args: []
+I 11:40:58.294 C5 amber sparks after 1.52 s
+I 11:41:02.955 C5 green sparks: none
+I 11:41:02.970 PASSED: C5
+I 11:41:04.172 RUNS: FACE with args: []
+I 11:41:06.424 FACE: RED, upright margin -321.4 cm
+I 11:41:06.425 PASSED: FACE
+I 11:41:07.226 RUNS: BLIND with args: []
+I 11:41:11.864 BLIND sleeve moved after measuring again, cm: 100.0
+I 11:41:11.866 PASSED: BLIND
+I 11:41:12.696 RUNS: CARD with args: []
+I 11:41:15.324 CARD ladder after press, cm: 1000
+I 11:41:15.326 PASSED: CARD
+I 11:41:16.237 RUNS: PERF with args: []
+I 11:41:32.891 PERF ms per call: step 0.1373, band rebuild 1.696 (widths 0.811), sleeve ring 0.0746, fifth sighting 43.48; whole frame after a ladder change 4.1 (worst 18), after the fifth sighting 18.0 (worst 62)
+I 11:41:32.910 PASSED: PERF
+-- Run R --
+I 11:41:40.330 RUNS: C1 with args: []
+I 11:41:42.703 C1 lowest point error cm: 0.00, sigma 34.2
+I 11:41:42.714 PASSED: C1
+I 11:41:44.829 RUNS: C2 with args: []
+I 11:41:47.007 C2 at 1 m: RED, move 303 cm
+I 11:41:47.038 C2 at 10 m: GREEN, tip margin 11.7 cm
+I 11:41:47.039 PASSED: C2
+I 11:41:47.907 RUNS: C3 with args: []
+I 11:41:52.112 C3 amber width at 6, 8, 10 m: 1457, 1972, 2444
+I 11:41:52.112 PASSED: C3
+I 11:41:52.919 RUNS: C4 with args: []
+I 11:42:04.897 C4 hum gain from 0.000 to 1.000, peak in RED
+I 11:42:04.898 PASSED: C4
+I 11:42:05.820 RUNS: C5 with args: []
+I 11:42:11.086 C5 amber sparks after 1.52 s
+I 11:42:15.737 C5 green sparks: none
+I 11:42:15.743 PASSED: C5
+I 11:42:18.819 RUNS: FACE with args: []
+I 11:42:21.033 FACE: RED, upright margin -321.4 cm
+I 11:42:21.034 PASSED: FACE
+I 11:42:21.856 RUNS: BLIND with args: []
+I 11:42:26.557 BLIND sleeve moved after measuring again, cm: 100.0
+I 11:42:26.558 PASSED: BLIND
+I 11:42:27.444 RUNS: CARD with args: []
+I 11:42:29.963 CARD ladder after press, cm: 1000
+I 11:42:29.965 PASSED: CARD
+I 11:42:30.808 RUNS: PERF with args: []
+I 11:42:45.288 PERF ms per call: step 0.1332, band rebuild 1.715 (widths 0.910), sleeve ring 0.0777, fifth sighting 43.05; whole frame after a ladder change 2.5 (worst 5), after the fifth sighting 8.4 (worst 13)
+I 11:42:45.289 PASSED: PERF
+-- Run S --
+I 11:42:46.280 RUNS: C1 with args: []
+I 11:42:48.461 C1 lowest point error cm: 0.00, sigma 34.2
+I 11:42:48.462 PASSED: C1
+I 11:42:49.227 RUNS: C2 with args: []
+I 11:42:51.458 C2 at 1 m: RED, move 303 cm
+I 11:42:51.489 C2 at 10 m: GREEN, tip margin 11.7 cm
+I 11:42:51.491 PASSED: C2
+I 11:42:52.285 RUNS: C3 with args: []
+I 11:42:56.552 C3 amber width at 6, 8, 10 m: 1457, 1972, 2444
+I 11:42:56.553 PASSED: C3
+I 11:42:59.996 RUNS: C4 with args: []
+I 11:43:12.145 C4 hum gain from 0.000 to 1.000, peak in RED
+I 11:43:12.147 PASSED: C4
+I 11:43:13.133 RUNS: C5 with args: []
+I 11:43:18.534 C5 amber sparks after 1.55 s
+I 11:43:23.188 C5 green sparks: none
+I 11:43:23.190 PASSED: C5
+I 11:43:24.196 RUNS: FACE with args: []
+I 11:43:26.455 FACE: RED, upright margin -321.4 cm
+I 11:43:26.455 PASSED: FACE
+I 11:43:27.303 RUNS: BLIND with args: []
+I 11:43:31.928 BLIND sleeve moved after measuring again, cm: 100.0
+I 11:43:31.929 PASSED: BLIND
+I 11:43:32.766 RUNS: CARD with args: []
+I 11:43:35.295 CARD ladder after press, cm: 1000
+I 11:43:35.296 PASSED: CARD
+I 11:43:36.194 RUNS: PERF with args: []
+I 11:43:50.948 PERF ms per call: step 0.1388, band rebuild 1.779 (widths 1.044), sleeve ring 0.0785, fifth sighting 44.90; whole frame after a ladder change 2.8 (worst 4), after the fifth sighting 7.2 (worst 12)
+I 11:43:50.949 PASSED: PERF
+
+== Run T: after removing the AiPreviewAgent helper scene object and packages. C1 to CARD pass. PERF started at 11:46:22, 23 s after the Mac went into clamshell sleep (lid closed, pmset log 11:45:59), and timed out: the preview renders no frames while the Mac sleeps. Two reruns at 12:48 and 13:19, lid still closed, stopped at the same point. PERF code is unchanged since run S, where it passed, and does not use the helpers. Rerun it with the lid open. ==
+-- Run T --
+I 11:45:11.892 RUNS: C1 with args: []
+I 11:45:14.606 C1 lowest point error cm: 0.00, sigma 34.2
+I 11:45:14.611 PASSED: C1
+I 11:45:15.683 RUNS: C2 with args: []
+I 11:45:18.011 C2 at 1 m: RED, move 303 cm
+I 11:45:18.046 C2 at 10 m: GREEN, tip margin 11.7 cm
+I 11:45:18.115 PASSED: C2
+I 11:45:18.984 RUNS: C3 with args: []
+I 11:45:23.358 C3 amber width at 6, 8, 10 m: 1457, 1972, 2444
+I 11:45:23.361 PASSED: C3
+I 11:45:24.236 RUNS: C4 with args: []
+I 11:45:37.050 C4 hum gain from 0.000 to 1.000, peak in RED
+I 11:45:37.056 PASSED: C4
+I 11:45:38.216 RUNS: C5 with args: []
+I 11:45:43.595 C5 amber sparks after 1.55 s
+I 11:45:48.251 C5 green sparks: none
+I 11:45:48.270 PASSED: C5
+I 11:45:49.622 RUNS: FACE with args: []
+I 11:45:51.984 FACE: RED, upright margin -321.4 cm
+I 11:45:51.987 PASSED: FACE
+I 11:45:52.744 RUNS: BLIND with args: []
+I 11:45:57.456 BLIND sleeve moved after measuring again, cm: 100.0
+I 11:45:57.466 PASSED: BLIND
+I 11:46:05.479 RUNS: CARD with args: []
+I 11:46:08.067 CARD ladder after press, cm: 1000
+I 11:46:08.074 PASSED: CARD
+I 11:46:22.317 RUNS: PERF with args: []
+I 12:11:11.321 E [DefaultLeafScenarioManager] [1489.005s]FAILED: PERF - Error: Scenario "PERF" timed out after 600s
+I 12:11:11.322 E [DefaultLeafScenarioManager] [1489.005s][PERF] FAILED - Error: Scenario "PERF" timed out after 600s

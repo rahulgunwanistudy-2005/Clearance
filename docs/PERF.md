@@ -2,15 +2,34 @@
 
 Numbers from `npm run bench` in `tools/`, Node v24.19.0, darwin arm64. All times in milliseconds.
 
-**Frame time in Lens Studio and on the glasses has not been measured.** Lens Studio was not installed on the build machine.
+**Frame time on the glasses has not been measured.** Lens Studio preview numbers are further down, from the PERF scenario.
+
+## Node
 
 | Work | When it runs | Median | 95th percentile | Worst | Budget |
 |---|---|---|---|---|---|
 | Engine step | every frame | 0.001 | 0.001 | 0.60 | none set |
-| Band rebuild (after the first) | ladder or wire changes | 0.447 | 0.538 | 1.03 | 2 |
-| Band rebuild, first ever (one run) | once | 3.520 | 3.520 | 3.52 | 2 |
-| Fifth sighting: fit, Monte Carlo and bands | once per sighting | 2.147 | 2.652 | 5.35 | 50 |
-| Sleeve mesh data | once per measurement | 0.686 | 1.181 | 1.79 | none set |
+| Band rebuild (after the first) | ladder or wire changes | 0.050 | 0.094 | 0.54 | 2 |
+| Band rebuild, first ever (one run) | once | 1.302 | 1.302 | 1.30 | 2 |
+| Fifth sighting: fit, Monte Carlo and bands | once per sighting | 1.442 | 2.048 | 4.88 | 50 |
+| Sleeve mesh data, every ring at once (tests only, D55) | once per measurement | 0.197 | 0.495 | 1.30 | none set |
+
+The first band rebuild in a fresh process used to take 3.5 to 6 ms (D29). Since the rebuild skips wire pieces out of reach (D54) it is under 2 ms here too, and in the Lens it runs inside the fifth sighting, which has the 50 ms budget.
+
+## Lens Studio preview
+
+The PERF LEAF scenario times the same work inside Lens Studio 5.25.1's JavaScript engine (SPECS 27 preview, Apple silicon build machine), runs Q, R and S on 7 Dec 2026 ([docs/leaf](leaf/2026-12-07-preview-runs.txt)). It averages many calls per frame, so these are means. The scenario fails if the band rebuild is 2 ms or more or the fifth sighting is 50 ms or more.
+
+| Work | Mean, 3 runs | Budget |
+|---|---|---|
+| Engine step | 0.133 to 0.139 | none set |
+| Band rebuild | 1.70 to 1.78 (widths 0.81 to 1.04) | 2 |
+| One sleeve ring (the sleeve draws in a few per frame) | 0.075 to 0.079 | none set |
+| Fifth sighting: fit, Monte Carlo and bands | 43.1 to 44.9 | 50 |
+| Whole frame after a ladder change, views included | 2.5 to 4.1 (worst 4 to 18) | none set |
+| Whole frame after the fifth sighting, views included | 7.2 to 18.0 (worst 12 to 62) | none set |
+
+Lens Studio's engine ran this code 30 to 140 times slower than Node on the same machine (band rebuild about 35 times, engine step about 135 times). Whole-frame times use `Date.now()`, so they count whole milliseconds, and the worst cases vary from run to run on a busy build machine. The fifth sighting runs inside one frame: at about 44 ms it will drop two or three frames at 60 Hz when it happens.
 
 ## Memory per frame
 
@@ -25,5 +44,5 @@ The views do allocate each frame: Lens Studio's transforms take new vectors. The
 
 ## Not done
 
-- No trace in Lens Studio or on the glasses.
+- No frame trace on the glasses. Their CPU is not the build machine's.
 - Variable Rate Shading was not tried. It is first in the cut order.

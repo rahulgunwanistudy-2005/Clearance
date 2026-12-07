@@ -48,6 +48,13 @@ Lens Studio 5.25.1, driven only through its MCP tools. LEAF results are copied f
 | 2026-12-07 | LEAF rounds N, O, P, 3 x 8 | `run_leaf_scenario` | 24 of 24 passed, on the final code |
 | 2026-12-07 | Screenshots retaken, pole-sign view added | `CapturePanelScreenshotTool`, `MovePreviewCamera` | Red, amber, green at 8 m, and the pole sign above the amber card |
 | 2026-12-07 | Fake and stubs: `Font`, `Text.font` | none | `npm test` 141 pass, `npm run typecheck` clean |
+| 2026-12-07 | PERF scenario and core speed-ups (D54, D55) | `RecompileTypeScriptTool`, `run_leaf_scenario` | Band rebuild 36.6 ms down to 1.70 to 1.78 ms in Lens Studio; fifth sighting 78.7 down to 43 to 45 ms. Same output as before in 105 cases (Node compare script) |
+| 2026-12-07 | Edge arrow wins over world signs (D52), fade ramp of two texels (D51) | `RecompileTypeScriptTool`, `asset-graphql`, `PreviewInteractTool`, `MovePreviewCamera`, `QueryRuntimeSceneTool`, `CapturePanelScreenshotTool` | FadeRamp reimported as 2 x 2. At the diagonal pose the near pole sign read back disabled and the arrow showed alone, 8 m and 10 m |
+| 2026-12-07 | Screenshots retaken | `CapturePanelScreenshotTool`, `MovePreviewCamera` | Red, amber, green ("already counted", D53) and the pole-sign diagonal |
+| 2026-12-07 | LEAF rounds Q, R, S, 3 x 9 | `run_leaf_scenario` | 27 of 27 passed, on the final code |
+| 2026-12-07 | Preview helpers removed (D39, D43) | `scene-graphql`, `ExecuteEditorCode` | Scene object deleted, both AiPreviewAgent packages removed, project saved |
+| 2026-12-07 | LEAF run T, after removing the helpers | `run_leaf_scenario` | C1 to CARD passed (8 of 8). PERF did not finish: the Mac went into clamshell sleep 23 s before it started, and two reruns with the lid closed stalled the same way. Not counted as a pass |
+| 2026-12-07 | Stubs: `MeshBuilder` erase and count methods | none | `npm test` 142 pass, `npm run typecheck` clean |
 
 `QueryLensStudioKnowledgeBase` was tried twice and refused because Lens Studio is not signed in to Snap. The five "Check first" items in SCENE_SETUP.md were checked in the preview instead.
 

@@ -57,4 +57,4 @@ Brightness does the ranking: edges at full, the red fill at 0.28, the amber fill
 
 ## Comfort checks
 
-Seen in the preview: card distance and height, text size, the arrow at the view edge, signs above the card. Not yet checked: hum loudness, ring flicker far away. None of it has been checked on the glasses.
+Seen in the preview: card distance and height, text size, the arrow at the view edge, signs above the card, the arrow and signs kept apart (D52). Needs the glasses: hum loudness, and whether thin rings far away flicker as the head moves (a still preview frame cannot show it). None of it has been checked on the glasses.
