@@ -4,7 +4,7 @@ This log records each CLAD agent or skill used: what was asked, what it made, an
 
 ## CLAD, Lens Studio MCP and LEAF
 
-**No CLAD agent or CLAD skill has been used.** Lens Studio and CLAD were not installed on the build machine on 2026-12-03. From 2026-12-07 the Lens Studio MCP tools and LEAF are in use; each use is in the table "Work done in Lens Studio" below.
+Lens Studio and CLAD were not installed on the build machine on 2026-12-03. From 2026-12-07 the Lens Studio MCP tools and LEAF (CLAD's test framework) are in use; each use is in the table "Work done in Lens Studio" below. The CLAD plugin (`ls-clad`) and the Devpost skill pack (`plan-lens`) were added on 2026-12-08; their use is logged at the end of that table.
 
 ## Work done outside Lens Studio
 
@@ -68,6 +68,10 @@ Lens Studio 5.25.1, driven only through its MCP tools. LEAF results are copied f
 | 2026-12-07 | Scene back to yard defaults, saved. LEAF run X | `ExecuteEditorCode`, `run_leaf_scenario` | 9 of 9 passed. C1 error 0.00 cm (sigma 34.2), FACE red (upright margin -321.4 cm), PERF rebuild 1.784 ms, fifth sighting 31.48 ms |
 | 2026-12-07 | Film cut from take 8 with ffmpeg and PIL | none | Title, problem (E1, E2, E4, E7, E13), captioned take, proof card, end |
 | 2026-12-08 | Devpost page: engine figures (`tools/eval/figures.ts`), 15 gallery slides (`devpost/make_gallery.py`) from take 8 frames, page text (`devpost/devpost-page.md`). A winning Devpost page was read with a web scrape tool for structure only | none | Figures run the Core engine on the film's five pinches. Every image link checked to exist; numbers checked against EVIDENCE, README and `docs/figures/accuracy.json`; `npm test` 143 pass |
+| 2026-12-08 | Installed the Devpost Learn skill pack (`plan-lens`) and the CLAD plugin `ls-clad` 1.1.0 from Snap's `ls-extensions` marketplace | `npx skills add`, `claude plugin install` | Skill files in `.agents/skills/plan-lens`; plugin listed as installed, project scope |
+| 2026-12-08 | CLAD build audit: `specs-audit-build` skill with its `step-audit-static` and `step-audit-runtime` agents, run read-only by a subagent following the plugin's files | `scene-graphql`, `QueryRuntimeSceneTool`, `CaptureRuntimeViewTool` | Partial: 4 hard, 2 soft issues, none blocking; all else passed. [clad/2026-12-08-audit-build.md](clad/2026-12-08-audit-build.md) |
+| 2026-12-08 | `plan-lens` interview (skill pack) on the finished design; `devpost/design-brief.md` replaced with its brief, approved by the owner. Done criterion 5 changed from "read the card first time" (glasses only) to "the card matches the ground ring" (checkable in the preview) | none | Brief written from the owner's answers and the earlier brief; old brief in git history |
+| 2026-12-08 | Removed the preview helper the audit's first runtime query installed | `scene-graphql` (delete object), `ExecuteEditorCode` (remove package) | Scene roots read back as the saved ten; no AiPreviewAgent files on disk |
 
 `QueryLensStudioKnowledgeBase` was tried twice and refused because Lens Studio is not signed in to Snap. The five "Check first" items in SCENE_SETUP.md were checked in the preview instead.
 

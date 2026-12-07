@@ -99,7 +99,9 @@ Spectacles are on your head already, see the street, and know where you are look
 
 **A thin Lens.** `Assets/Scripts/Lens/` turns pinches (Spectacles Interaction Kit) into rays, draws the sleeve, bands and ring as code-built meshes with additive glowing lines, and shows the card with Spectacles UI Kit (a dark BackPlate, a coloured status word, one line, at most two buttons). The type is Atkinson Hyperlegible Next, which keeps 0 and O, and 1, l and I, apart.
 
-**Built through the Lens Studio MCP tools, graded by LEAF.** Lens Studio 5.25.1 was driven only through its MCP tools from an AI coding agent (Claude Code): scene objects, materials, recompiles, preview captures and LEAF runs. Every tool use is logged with how it was checked in `docs/BUILD_LOG.md`, and 59 design decisions are dated in `docs/DECISIONS.md`. No CLAD agent was used.
+**Built through the Lens Studio MCP tools, graded by LEAF.** Lens Studio 5.25.1 was driven only through its MCP tools from an AI coding agent (Claude Code): scene objects, materials, recompiles, preview captures and LEAF runs. Every tool use is logged with how it was checked in `docs/BUILD_LOG.md`, and 59 design decisions are dated in `docs/DECISIONS.md`.
+
+**CLAD: LEAF and the Lens Studio MCP throughout, then CLAD's build audit.** LEAF, CLAD's test framework, ran 9 scenarios inside Lens Studio in rounds A to X; the final run passed 9 of 9. CLAD's build audit (`specs-audit-build`, with its static and runtime agents) then checked the finished Lens: every input wired, every asset accounted for, no Lens errors, and the card rendering as designed. It raised 4 rule findings about how the card's UI is laid out (hand-placed text instead of a UI module, plain-text ground signs, the theme object second in the scene list); each is written up with the reason it was kept (`docs/clad/2026-12-08-audit-build.md`).
 
 **The film is one uncut take.** A small director script walks the preview head along a path of 26 poses. Each of the 12 actions (pinch, press a button, put the ladder down) fires only when the head has sat on its pose, so the editor and Lens clocks never need to agree. Nothing in the take is edited or sped up.
 
@@ -111,7 +113,7 @@ Spectacles are on your head already, see the street, and know where you are look
 | D2 | Red where a standing ladder reaches the sleeve, amber where a tipping one does | LEAF C2, C3; unit band tests | Painted bands agree with the distance maths at 10,000 points in 6 set-ups (100.000%). Amber width 1457 / 1972 / 2444 cm for 6 / 8 / 10 m |
 | D3 | Documented incident geometries come out red or amber | Unit replay of five cases; LEAF FACE | MI FACE Case 26, Maine FACE 0203, NIOSH Case 2: red. OSHA townhouse, both readings: amber. FACE upright margin -321.4 cm |
 | D4 | Moving the wire after measuring does not move the sleeve; measuring again does | LEAF BLIND | Sleeve moved 100.0 cm, only after re-measuring |
-| D5 | A wearer can read the card and act on it first time | Not tested on glasses | **Feel unproven** |
+| D5 | The card shows red, amber or clear, matching the ground ring | By eye in the film take; LEAF C2 checks the band that both the card and the ring read | Matches in every film frame shown (red, amber, clear). No LEAF test reads the card's colour itself. Reading it on real glasses: **feel unproven** |
 
 ![Five documented ladder contacts, replayed](https://raw.githubusercontent.com/rahulgunwanistudy-2005/Clearance/main/devpost/img/fig-incidents.png)
 
@@ -161,7 +163,7 @@ Clearance is a measuring aid; it does not replace the utility. It measures one s
 
 ## Built with
 
-lens-studio, lens-studio-mcp, leaf, snap-spectacles, spectacles-interaction-kit, spectacles-ui-kit, typescript, vitest, fast-check, node.js, python, pillow, ffmpeg, claude-code
+lens-studio, lens-studio-mcp, clad, leaf, snap-spectacles, spectacles-interaction-kit, spectacles-ui-kit, typescript, vitest, fast-check, node.js, python, pillow, ffmpeg, claude-code
 
 ## Try it out
 
