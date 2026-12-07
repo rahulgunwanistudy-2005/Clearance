@@ -96,7 +96,7 @@ export class ClearanceController extends BaseScriptComponent {
     }
     const end = new vec3(this.pos.x + f.x * REACH_CM, this.pos.y + f.y * REACH_CM, this.pos.z + f.z * REACH_CM);
     this.hitTest.hitTest(this.pos, end, (hit) => {
-      if (hit === null) {
+      if (!hit) {
         if (this.engine.pinch(ray)) this.note("floor plane");
         return;
       }

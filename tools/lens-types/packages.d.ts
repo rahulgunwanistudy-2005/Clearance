@@ -1,6 +1,5 @@
 declare module "UIKit.lspkg/Scripts/Components/Button/Button" {
-  export class Button {
-    static getTypeName(): string;
+  export class Button extends BaseScriptComponent {
     setVariant(v: { theme: string; shape: string; style: string }): void;
     size: vec3;
     initialize(): void;
