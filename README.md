@@ -2,7 +2,7 @@
 
 A SPECS Lens that measures an overhead power line from where your head points, then shows where a ladder can stand outside the 10 ft rule.
 
-> **Status, 3 Dec 2026.** The engine is built and tested. The Lens code is written but **has not been run in Lens Studio, in LEAF or on the glasses**.
+> **Status, 7 Dec 2026.** The engine is built and tested. The Lens runs in the Lens Studio 5.25.1 preview, and all 8 LEAF scenarios pass there, 3 rounds each. It **has not been run on the glasses**.
 
 ## Why
 
@@ -39,11 +39,35 @@ Run in Node on 3 Dec 2026. Numbers come from the commands below.
 
 The four cases assume the ladder foot was set by the 4:1 rule. The test names say so.
 
+### LEAF, in the Lens Studio preview
+
+Run on 7 Dec 2026 in Lens Studio 5.25.1, Preview set to SPECS 27, Interactive. Results are copied from the Lens Studio log ([docs/leaf](docs/leaf/2026-12-07-preview-runs.txt)).
+
+| Scenario | What it checks | Result, 3 rounds on the committed code | Value logged |
+|---|---|---|---|
+| C1 | Lowest point of the fit within 20 cm of the real wire | Pass, pass, pass | Error 0.00 cm, sigma 34.2 cm |
+| C2 | 8 m ladder: red with a move hint at 1 m, green at 10 m | Pass, pass, pass | Move 303 cm; tip margin 11.7 cm |
+| C3 | Amber band shrinks for a 6 m ladder, grows for 10 m | Pass, pass, pass | Widths 1457, 1972, 2444 cm |
+| C4 | Carrying from green to red, the hum only rises and peaks in red | Pass, pass, pass | Gain 0.000 to 1.000, peak in red |
+| C5 | A tip from amber sparks within 3 s, from green none | Pass, pass, pass | Sparks after 1.53 to 1.56 s |
+| FACE | MI FACE Case 26 (2003) set-up must be red | Pass, pass, pass | Upright margin -321.4 cm |
+| BLIND | Raising the real wire 100 cm moves nothing until re-measured | Pass, pass, pass | Sleeve moved 100.0 cm |
+| CARD | The ladder button is not a measuring pinch | Pass, pass, pass | Ladder 1000 cm |
+
+BLIND failed in the first round because its probe read mesh bounds, which in 5.25.1 always take in the origin. The probe was changed to read vertices; no threshold changed (D36). C1 aims at the exact true wire points, so its 0.00 cm says the plumbing is right, not how well a person aims.
+
+| Red | Amber | Green |
+|---|---|---|
+| ![Red card](docs/img/preview-red.png) | ![Amber card](docs/img/preview-amber.png) | ![Green card](docs/img/preview-green.png) |
+
+![Sleeve rings and bands from above](docs/img/sleeve-bands-iso.jpg)
+
 ## Feel unproven
 
 - How steady a head aim is on real glasses. 0.75 degrees is an assumption.
 - Whether the rings, bands, card and hum work outdoors.
-- Every LEAF scenario. They are written, and they pass on a small fake of Lens Studio, which is not a LEAF run.
+- Anything on the glasses. LEAF ran in the preview only, with a stand-in wire and scripted head poses.
+- The card at 2.2 cm capitals (D37) has only been seen in the preview.
 
 More in [LIMITS.md](docs/LIMITS.md).
 

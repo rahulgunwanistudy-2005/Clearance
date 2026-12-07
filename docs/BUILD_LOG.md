@@ -4,7 +4,7 @@ This log records each CLAD agent or skill used: what was asked, what it made, an
 
 ## CLAD, Lens Studio MCP and LEAF
 
-**No CLAD agent, Lens Studio MCP tool or LEAF run so far.** Lens Studio and CLAD were not installed on the build machine on 2026-12-03. Nothing in this repo may be described as built with CLAD or tested with LEAF until an entry appears here.
+**No CLAD agent or CLAD skill has been used.** Lens Studio and CLAD were not installed on the build machine on 2026-12-03. From 2026-12-07 the Lens Studio MCP tools and LEAF are in use; each use is in the table "Work done in Lens Studio" below.
 
 ## Work done outside Lens Studio
 
@@ -18,3 +18,24 @@ This log records each CLAD agent or skill used: what was asked, what it made, an
 | 2026-12-03 | Speed and memory bench | `npm run bench`, results in PERF.md. Found and fixed memory use in `segPolyline` (D28) |
 | 2026-12-03 | Design pass with the `frontend-design` skill | Asked for a token plan and a critique. Wrote DESIGN.md. After the critique the ladder button text changed (D30) |
 | 2026-12-07 | Lens Studio 5.25.1 installed, project merged into this repo, LEAF imported | Lens Studio opened `Clearance.esproj` and imported all scripts and sounds. Before LEAF, only the LEAF test files failed to compile. After LEAF, tsc on Lens Studio's generated config: 0 errors in Clearance code. Scenarios not run yet |
+
+## Work done in Lens Studio
+
+Lens Studio 5.25.1, driven only through its MCP tools. LEAF results are copied from the Lens Studio log; the filtered lines are in [leaf/2026-12-07-preview-runs.txt](leaf/2026-12-07-preview-runs.txt).
+
+| Date | Work | Tools | How it was checked |
+|---|---|---|---|
+| 2026-12-07 | LEAF plugin check | `leaf_status`, `open_leaf_panel` | Plugin installed and compatible, package in the project, panel opened |
+| 2026-12-07 | Materials `Line` and `StandIn`, fade ramp texture (D38) | `asset-graphql`, `ExecuteEditorCode` | Pass settings read back: Add, two-sided, depth write off, ramp on Base Texture, clamp to edge |
+| 2026-12-07 | Scene objects `Clearance`, `StandIn`, `Yard`, `LeafTests`, Audio Listener (D39) | `VirtualScene`, `scene-graphql` | Inputs read back; scene saved to `Assets/Scene.scene` |
+| 2026-12-07 | Preview on SPECS 27, Interactive | `PreviewPanelTool`, `RecompileTypeScriptTool`, `RunAndCollectLogsTool` | Compile succeeded. No errors at start; only a Lens Studio depth format warning. All 8 scenarios register |
+| 2026-12-07 | LEAF round A, 8 scenarios | `run_leaf_scenario` | 7 passed, BLIND failed |
+| 2026-12-07 | BLIND diagnosis and probe fix (D36) | `run_leaf_scenario` with temporary prints, removed after | Bounds of a code-built mesh take in the origin. Probe now reads vertices |
+| 2026-12-07 | LEAF rounds B, 3 x 8 | `run_leaf_scenario` | 24 of 24 passed |
+| 2026-12-07 | Card text size measured and raised, wrap, stacked buttons, card height (D37) | `QueryRuntimeSceneTool`, `CaptureRuntimeViewTool`, `CapturePanelScreenshotTool`, `MovePreviewCamera` | Capitals about 0.6 cm at size 60, about 2.3 cm at 220. Red and amber cards fit the Specs display area in the preview |
+| 2026-12-07 | LEAF rounds C and D, 3 x 8 each | `run_leaf_scenario` | 24 of 24 passed each time. Round D is on the committed code |
+| 2026-12-07 | Screenshots in `docs/img/` | `CapturePanelScreenshotTool`, `CaptureRuntimeViewTool` | Red, amber and green cards; sleeve and bands from above |
+| 2026-12-07 | Node fake and type stubs updated for the new Text and RenderMesh calls | none | `npm test` 137 pass, `npm run typecheck` clean |
+
+`QueryLensStudioKnowledgeBase` was tried twice and refused because Lens Studio is not signed in to Snap. The five "Check first" items in SCENE_SETUP.md were checked in the preview instead.
+

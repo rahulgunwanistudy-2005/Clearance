@@ -1,29 +1,41 @@
 # Scene setup
 
-The steps left once Lens Studio is open. They go through the Lens Studio MCP tools or by hand in the editor. They are written from the code and have not been tried.
+What was done in Lens Studio 5.25.1 on 2026-12-07, through the Lens Studio MCP tools. The scene is saved in `Assets/Scene.scene`; nothing below needs doing again on a fresh clone.
 
-1. Start from **SPECS > Base Template** and save the project into this folder.
-2. Add Interaction Kit, UI Kit and LEAF from the Asset Library. Check the import roots in `Assets/Scripts/` match the installed names.
-3. Make two materials. Both unlit and two-sided.
-   - `Line`: additive blend, depth write off. Multiply Base Color by `texture0.x`, which the meshes use to fade past the poles.
-   - `StandIn`: opaque, with a Base Color.
-4. Add three objects at the origin, with no parent transform:
+1. The project started from **SPECS > Base Template** and lives in this folder (D33).
+2. Interaction Kit 4.0.0, UI Kit and LEAF are installed. The import roots in `Assets/Scripts/` match: `InteractionKit.lspkg`, `UIKit.lspkg`, `Leaf.lspkg`.
+3. Two materials in `Assets/Materials/`, both from the Unlit preset and both two-sided.
+   - `Line`: Blend Add, depth write off. Base Texture is `Assets/Textures/FadeRamp.png`, a black to white ramp sampled on mesh UV 0 with clamp to edge. The meshes write the fade into u, so the result is Base Color times texture0.x (D38).
+   - `StandIn`: opaque (blend off).
+4. Objects at the origin, with no parent:
 
 | Object | Component | Inputs |
 |---|---|---|
-| `Clearance` | `ClearanceController` | Camera object, `Line`, the five files in `Assets/Audio/` |
-| `StandIn` | `StandInWire` | `StandIn` material |
-| `Yard` | `StandInYard` | `StandIn` material |
+| `Clearance` | `ClearanceController` | `Camera Object`, `Line`, the five files in `Assets/Audio/`, `floorY` -160, `textSize` 220 |
+| `StandIn` | `StandInWire` | `StandIn`, `floorY` -160, `poleZ` -600, `halfSpan` 1750 |
+| `Yard` | `StandInYard` | `StandIn`, `floorY` -160, `poleZ` -600, `halfSpan` 1750 |
+| `LeafTests` | `LeafIndex` | none |
 
-5. Keep `floorY`, `poleZ` and `halfSpan` the same on all of them.
-6. For tests, add an object with `LeafIndex`.
+5. `Camera Object` also has an Audio Listener, so the hum is spatial (D39).
+6. The Lens Studio MCP tools added `AiPreviewAgent Handler` and `Packages/AiPreviewAgentInspect.lspkg`. Remove both before publishing (D39).
 
 The names `Clearance` and `StandIn` are used by the tests.
 
-## Check first, because they were written without the editor
+Preview: SPECS 27, Interactive, Sunlit Room. The Lens starts with no errors and registers all 8 LEAF scenarios.
 
-- `quat.lookAt` is assumed to turn +Z toward the given direction.
-- A text or button is assumed to face +Z.
-- `RenderMesh.aabbMin` and `aabbMax` are assumed to update after `updateMesh()`.
-- Text size 60 is a guess.
-- `RenderMeshVisual` set from code may need its material assigned before the mesh.
+## The five "check first" items, as found
+
+| Assumption | Result | How |
+|---|---|---|
+| `quat.lookAt` turns +Z toward the given direction | Holds | The card, turned with `lookAt` toward the wearer, comes out with identity rotation when the wearer is straight ahead on +Z. C1 aims the head with `lookAt` and its pinch rays land on the true wire points (0.00 cm error) |
+| A text or button faces +Z | Holds | The card text reads the right way round in the preview, and the buttons show their labels |
+| `RenderMesh.aabbMin` and `aabbMax` update after `updateMesh()` | Partly wrong | They update, but they always take in the mesh origin: `aabbMin.y` read 0.0 for a sleeve whose lowest vertex was 124.7 cm. The BLIND probe now reads vertices (D36) |
+| Text size 60 | Wrong | Capitals about 0.6 cm at 80 cm against the 2.2 cm asked for. Now 220, about 2.3 cm, with wrapping and stacked buttons (D37) |
+| `RenderMeshVisual` from code needs its material before its mesh | Not tested the other way | `CodeMesh` sets the material first, and every code-built mesh draws |
+
+## Seen in the preview, not yet acted on
+
+- The amber edge arrow overlaps the first line of the card at the new text size.
+- The world signs ("Work here", "Not measured past the poles") use the default text size.
+- At 10.5 m the green card read "Clear of the 10 ft rule by 0.5 m (+/-0.7)": the stated error is larger than the margin. Check what the "+/-" means to a reader before filming.
+- The Preview panel in this workspace is docked as a tall narrow strip (1392 by 3751), so the screenshots in `docs/img/` are narrow.
