@@ -1,3 +1,4 @@
+import { SpanFrame } from "../Core/span";
 import { RED } from "./Tokens";
 
 /** One scene object whose mesh is built in code. fade goes into texture0.x for the material. */
@@ -21,47 +22,91 @@ export class CodeMesh {
     this.material.mainPass.baseColor = c;
   }
 
-  /** Replaces the mesh. An empty index list hides the object. */
-  set(pos: ArrayLike<number>, idx: number[], fade?: ArrayLike<number>): void {
+  /**
+   * Replaces the mesh. An empty index list hides the object. With `span`, world points are
+   * written in that span's own frame (x across the line, y above the floor, z back along it),
+   * for an object placed at the span's first pole base and turned to it.
+   * The builder is refilled in place, not made again: Lens Studio's JavaScript engine pays for
+   * every allocation (PERF scenario).
+   */
+  set(pos: ArrayLike<number>, idx: number[], fade?: ArrayLike<number>, span?: SpanFrame): void {
     this.object.enabled = idx.length > 0;
     if (idx.length === 0) return;
-    const b = new MeshBuilder([
-      { name: "position", components: 3 },
-      { name: "normal", components: 3 },
-      { name: "texture0", components: 2 },
-    ]);
-    b.topology = MeshTopology.Triangles;
-    b.indexType = MeshIndexType.UInt16;
-    const n = pos.length / 3;
-    const data = new Array<number>(n * 8);
-    for (let i = 0; i < n; i++) {
-      const k = i * 8;
-      data[k] = pos[i * 3];
-      data[k + 1] = pos[i * 3 + 1];
-      data[k + 2] = pos[i * 3 + 2];
-      data[k + 3] = 0;
-      data[k + 4] = 1;
-      data[k + 5] = 0;
-      data[k + 6] = fade ? fade[i] : 1;
-      data[k + 7] = 0;
+    let b = this.builder;
+    const fresh = b === null;
+    if (b === null) {
+      b = new MeshBuilder([
+        { name: "position", components: 3 },
+        { name: "normal", components: 3 },
+        { name: "texture0", components: 2 },
+      ]);
+      b.topology = MeshTopology.Triangles;
+      b.indexType = MeshIndexType.UInt16;
+    } else {
+      b.eraseIndices(0, b.getIndicesCount());
+      b.eraseVertices(0, b.getVerticesCount());
     }
-    b.appendVerticesInterleaved(data);
+    b.appendVerticesInterleaved(interleave(pos, fade, span));
     b.appendIndices(idx);
     if (!b.isValid()) {
       print("Clearance: mesh not valid: " + this.object.name);
       return;
     }
-    this.visual.mesh = b.getMesh();
+    if (fresh) this.visual.mesh = b.getMesh();
     b.updateMesh();
     this.builder = b;
   }
 
-  /** Adds more triangles to the mesh, for a draw-in. */
-  append(idx: number[]): void {
-    if (!this.builder || idx.length === 0) return;
-    this.builder.appendIndices(idx);
-    this.builder.updateMesh();
+  /** Adds triangles over new vertices: idx counts from the first of `pos`. For a draw-in. */
+  appendMesh(pos: ArrayLike<number>, idx: number[]): void {
+    const b = this.builder;
+    if (!b || idx.length === 0) return;
+    const base = b.getVerticesCount();
+    if (base > 0) for (let i = 0; i < idx.length; i++) idx[i] += base;
+    b.appendVerticesInterleaved(interleave(pos));
+    b.appendIndices(idx);
+    b.updateMesh();
   }
+}
+
+/**
+ * FadeRamp.png is two texels, black then white, sampled with linear filtering and clamp. Their
+ * centres sit at u = 0.25 and 0.75, so u = 0.25 + 0.5 * fade blends the two. Black and white
+ * read the same whether or not the texture is decoded as sRGB, and the blend is made after
+ * decoding, so the fade is linear either way (D51).
+ */
+const RAMP_U0 = 0.25;
+const RAMP_DU = 0.5;
+
+/** Position, an up normal and the fade (as a ramp coordinate) in texture0.x, 8 numbers per vertex. */
+function interleave(pos: ArrayLike<number>, fade?: ArrayLike<number>, span?: SpanFrame): number[] {
+  const n = pos.length / 3;
+  const data = new Array<number>(n * 8);
+  const ax = span ? span.A.x : 0, az = span ? span.A.z : 0, fy = span ? span.floorY : 0;
+  const ux = span ? span.u.x : 0, uz = span ? span.u.z : 0, nx = span ? span.n.x : 0, nz = span ? span.n.z : 0;
+  for (let i = 0; i < n; i++) {
+    const k = i * 8;
+    const x = pos[i * 3];
+    const y = pos[i * 3 + 1];
+    const z = pos[i * 3 + 2];
+    if (span) {
+      const dx = x - ax;
+      const dz = z - az;
+      data[k] = dx * nx + dz * nz;
+      data[k + 1] = y - fy;
+      data[k + 2] = -(dx * ux + dz * uz);
+    } else {
+      data[k] = x;
+      data[k + 1] = y;
+      data[k + 2] = z;
+    }
+    data[k + 3] = 0;
+    data[k + 4] = 1;
+    data[k + 5] = 0;
+    data[k + 6] = RAMP_U0 + RAMP_DU * (fade ? fade[i] : 1);
+    data[k + 7] = 0;
+  }
+  return data;
 }
 
 /** A flat ring lying on the floor. */

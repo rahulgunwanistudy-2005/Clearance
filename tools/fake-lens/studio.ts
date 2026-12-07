@@ -94,6 +94,13 @@ class Builder {
   mesh: any = { aabbMin: new Vec3(0, 0, 0), aabbMax: new Vec3(0, 0, 0) };
   appendVerticesInterleaved(d: number[]) { for (const n of d) this.v.push(n); }
   appendIndices(d: number[]) { for (const n of d) this.i.push(n); }
+  getVerticesCount() { return this.v.length / this.layout.reduce((a, l) => a + l.components, 0); }
+  getIndicesCount() { return this.i.length; }
+  eraseVertices(from: number, to: number) {
+    const per = this.layout.reduce((a, l) => a + l.components, 0);
+    this.v.splice(from * per, (to - from) * per);
+  }
+  eraseIndices(from: number, to: number) { this.i.splice(from, to - from); }
   isValid() {
     const per = this.layout.reduce((a, l) => a + l.components, 0);
     const n = this.v.length / per;

@@ -1,7 +1,7 @@
 import { Strip } from "../Core/bands";
 import { Frame } from "../Core/engine";
-import { SleeveMesh, sleeveMesh } from "../Core/sleeve";
-import { latOf, sOf } from "../Core/span";
+import { RING_INDICES, RING_VERTS, hairlines, ringCount, ringIndices, ringVerts } from "../Core/sleeve";
+import { Wire } from "../Core/wire";
 import { CodeMesh, crossMesh, ringMesh } from "./Meshes";
 import { AMBER, GREEN, RED, WHITE, bandColor, dim } from "./Tokens";
 
@@ -28,12 +28,24 @@ const SIGN_HIDE = 150;
 interface Sign {
   object: SceneObject;
   stalk: CodeMesh;
-  /** Bottom edge of the text in its own space, cm at scale 1. */
+  /** The text's outline in its own space, cm at scale 1. */
+  left: number;
+  right: number;
   base: number;
+  top: number;
   x: number;
   z: number;
   ground: number;
+  /** Wanted: the band layout has a spot for it. */
   on: boolean;
+  /** The wearer stands within SIGN_HIDE of its spot. */
+  near: boolean;
+  /** Whether its objects are enabled now. */
+  shown: boolean;
+  /** Where placeSign last put it. */
+  at: vec3;
+  turn: quat;
+  k: number;
 }
 
 /** Everything fixed to the world: pole rings, ticks, sleeve, bands, the here-ring. */
@@ -48,7 +60,10 @@ export class WorldView {
   private readonly here: CodeMesh;
   private readonly label: Sign;
   private readonly ends: Sign[] = [];
-  private mesh: SleeveMesh | null = null;
+  /** The wire, radius and ring count the sleeve is being drawn for. */
+  private sleeveWire: Wire | null = null;
+  private sleeveR = 0;
+  private rings = 0;
   private wireVersion = -1;
   private bandsVersion = -1;
   private ringsShown = 0;
@@ -111,13 +126,47 @@ export class WorldView {
     const stalk = new CodeMesh(root, name + "Stalk", mat, dim(color, 0.5));
     stalk.set([-0.5, 0, 0, 0.5, 0, 0, 0.5, 1, 0, -0.5, 1, 0], [0, 1, 2, 0, 2, 3]);
     stalk.object.enabled = false;
-    return { object: o, stalk, base: t.getBoundingBox().bottom, x: 0, z: 0, ground: 0, on: false };
+    const box = t.getBoundingBox();
+    return {
+      object: o, stalk, left: box.left, right: box.right, base: box.bottom, top: box.top,
+      x: 0, z: 0, ground: 0, on: false, near: false, shown: false,
+      at: new vec3(0, 0, 0), turn: quat.quatIdentity(), k: 1,
+    };
   }
 
   private show(s: Sign, on: boolean): void {
     s.on = on;
-    s.object.enabled = on;
-    s.stalk.object.enabled = on;
+    if (!on) this.setShown(s, false);
+  }
+
+  private setShown(s: Sign, shown: boolean): void {
+    if (s.shown === shown) return;
+    s.shown = shown;
+    s.object.enabled = shown;
+    s.stalk.object.enabled = shown;
+  }
+
+  /**
+   * Last step of a frame, after the head view has placed the edge arrow. Above a tall card the
+   * SPECS display has no room for both a sign and the arrow, so a sign the arrow would sit on
+   * hides until the arrow moves off it or goes. The arrow points at the line; the sign does not.
+   */
+  yieldToArrow(covers: (pts: vec3[]) => boolean): void {
+    this.settle(this.label, covers);
+    for (const e of this.ends) this.settle(e, covers);
+  }
+
+  private settle(s: Sign, covers: (pts: vec3[]) => boolean): void {
+    if (!s.on || s.near) {
+      this.setShown(s, false);
+      return;
+    }
+    const pts: vec3[] = [];
+    for (let i = 0; i < 4; i++) {
+      const c = new vec3((i % 2 === 0 ? s.left : s.right) * s.k, (i < 2 ? s.base : s.top) * s.k, 0);
+      pts.push(s.at.add(s.turn.multiplyVec3(c)));
+    }
+    this.setShown(s, !covers(pts));
   }
 
   /**
@@ -158,23 +207,41 @@ export class WorldView {
     if (on) m.object.getTransform().setWorldPosition(new vec3(p.x, p.y + lift, p.z));
   }
 
+  /**
+   * Starts the sleeve over with its first ring and the hairlines. The other rings are built as
+   * the draw-in reaches them, so no one frame builds all of them (about 7,000 vertices).
+   */
   private buildSleeve(f: Frame): void {
     this.wireVersion = f.wireVersion;
-    this.mesh = sleeveMesh(f.wire, f.sleeveR);
-    this.sleeve.set(this.mesh.pos, this.mesh.ringIdx.slice(0, this.mesh.perRing));
-    this.hair.set(this.mesh.pos, this.mesh.hairIdx);
+    this.sleeveWire = f.wire;
+    this.sleeveR = f.sleeveR;
+    this.rings = ringCount(f.wire);
+    const pos = new Array<number>(RING_VERTS * 3);
+    const idx = new Array<number>(RING_INDICES);
+    ringVerts(pos, 0, f.wire, f.sleeveR, 0, this.rings);
+    ringIndices(idx, 0, 0);
+    this.sleeve.set(pos, idx);
+    const h = hairlines(f.wire, f.sleeveR);
+    this.hair.set(h.pos, h.idx);
     this.ringsShown = 1;
     this.drawT = 0;
   }
 
   /** Rings appear from one pole to the other, once. */
   private drawIn(dt: number): void {
-    const m = this.mesh;
-    if (!m || this.ringsShown >= m.rings) return;
+    const w = this.sleeveWire;
+    if (!w || this.ringsShown >= this.rings) return;
     this.drawT += dt;
-    const want = Math.min(m.rings, Math.ceil((this.drawT / DRAW_IN_S) * m.rings));
-    if (want <= this.ringsShown) return;
-    this.sleeve.append(m.ringIdx.slice(this.ringsShown * m.perRing, want * m.perRing));
+    const want = Math.min(this.rings, Math.ceil((this.drawT / DRAW_IN_S) * this.rings));
+    const add = want - this.ringsShown;
+    if (add <= 0) return;
+    const pos = new Array<number>(add * RING_VERTS * 3);
+    const idx = new Array<number>(add * RING_INDICES);
+    for (let j = 0; j < add; j++) {
+      ringVerts(pos, j * RING_VERTS * 3, w, this.sleeveR, this.ringsShown + j, this.rings);
+      ringIndices(idx, j * RING_INDICES, j * RING_VERTS);
+    }
+    this.sleeve.appendMesh(pos, idx);
     this.ringsShown = want;
   }
 
@@ -184,17 +251,9 @@ export class WorldView {
     const t = this.bandRoot.getTransform();
     t.setWorldPosition(new vec3(fr.A.x, fr.A.y, fr.A.z));
     t.setWorldRotation(quat.lookAt(new vec3(-fr.u.x, 0, -fr.u.z), vec3.up()));
-    // Local x runs across the line and local z back along it, so growing x blooms outward.
-    const local = (s: Strip): number[] => {
-      const out = new Array<number>(s.pos.length);
-      for (let i = 0; i < s.pos.length; i += 3) {
-        out[i] = latOf(fr, s.pos[i], s.pos[i + 2]);
-        out[i + 1] = s.pos[i + 1] - fr.floorY;
-        out[i + 2] = -sOf(fr, s.pos[i], s.pos[i + 2]);
-      }
-      return out;
-    };
-    const put = (m: CodeMesh, s: Strip): void => m.set(local(s), s.idx, s.alpha);
+    // Written in the span's frame: local x runs across the line and local z back along it, so
+    // growing x blooms outward.
+    const put = (m: CodeMesh, s: Strip): void => m.set(s.pos, s.idx, s.alpha, fr);
     put(this.bands.red, f.bands.red);
     put(this.bands.amber, f.bands.amber);
     put(this.edges.red, f.bands.redEdge);
@@ -230,17 +289,18 @@ export class WorldView {
     const dx = eye.x - s.x;
     const dz = eye.z - s.z;
     const d = Math.sqrt(dx * dx + dz * dz);
-    const near = d < SIGN_HIDE;
-    s.object.enabled = !near;
-    s.stalk.object.enabled = !near;
-    if (near) return;
+    s.near = d < SIGN_HIDE;
+    if (s.near) return;
     const k = Math.min(SIGN_FAR, Math.max(SIGN_NEAR, d)) / CARD_DIST;
     const bottom = Math.max(s.ground + 20, eye.y + d * Math.tan(cardTop + SIGN_GAP));
     const turn = d > 1 ? quat.lookAt(new vec3(dx, 0, dz), vec3.up()) : s.object.getTransform().getWorldRotation();
     const t = s.object.getTransform();
     t.setLocalScale(new vec3(k, k, k));
     t.setWorldRotation(turn);
-    t.setWorldPosition(new vec3(s.x, bottom - s.base * k, s.z));
+    s.at = new vec3(s.x, bottom - s.base * k, s.z);
+    s.turn = turn;
+    s.k = k;
+    t.setWorldPosition(s.at);
     const st = s.stalk.object.getTransform();
     st.setWorldPosition(new vec3(s.x, s.ground, s.z));
     st.setWorldRotation(turn);

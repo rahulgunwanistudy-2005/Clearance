@@ -46,6 +46,8 @@ declare class MeshBuilder {
   topology: MeshTopology; indexType: MeshIndexType;
   appendVerticesInterleaved(v: number[]): void; appendIndices(i: number[]): void;
   isValid(): boolean; getMesh(): RenderMesh; updateMesh(): void;
+  getVerticesCount(): number; getIndicesCount(): number;
+  eraseVertices(from: number, to: number): void; eraseIndices(from: number, to: number): void;
 }
 declare class HitTestSession { hitTest(a: vec3, b: vec3, cb: (hit: { position: vec3; normal: vec3 } | null) => void): void }
 declare class HitTestSessionOptions { static create(): HitTestSessionOptions; filter: boolean }

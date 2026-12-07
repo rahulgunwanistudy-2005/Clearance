@@ -57,6 +57,10 @@ export class HeadView {
   private ax = 0;
   private ay = 0;
   private hold = 0;
+  /** The head pose and arrow state of the last render, for covers(). */
+  private eye = new vec3(0, 0, 0);
+  private view = quat.quatIdentity();
+  private arrowOn = false;
 
   constructor(root: SceneObject, mat: Material, textSize: number, font: Font | undefined, onPress: (id: ButtonId) => void) {
     this.dot = new CodeMesh(root, "Reticle", mat, WHITE);
@@ -111,6 +115,9 @@ export class HeadView {
     if (measuring) this.pin(this.dot.object, pos.add(fwd.uniformScale(100)), rot);
 
     this.arrow.object.enabled = f.offscreenArrow.visible;
+    this.arrowOn = f.offscreenArrow.visible;
+    this.eye = pos;
+    this.view = rot;
     if (f.offscreenArrow.visible) {
       const a = f.offscreenArrow.angle;
       this.placeArrow(Math.cos(a), Math.sin(a), pos, rot);
@@ -202,6 +209,27 @@ export class HeadView {
       this.ax = ex;
       this.ay = Math.max(-room, Math.min(room, dy * tx));
     }
+  }
+
+  /**
+   * True when the edge arrow is showing and the outline of these world points, as seen from the
+   * eye and grown by ARROW_CLEAR, takes in the arrow. Uses the pose of the last render.
+   */
+  covers(pts: vec3[]): boolean {
+    if (!this.arrowOn) return false;
+    const inv = this.view.invert();
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    for (let k = 0; k < pts.length; k++) {
+      const v = inv.multiplyVec3(pts[k].sub(this.eye));
+      // A point beside or behind the eye: the outline cannot be drawn on the arrow's plane.
+      if (v.z > -1) return false;
+      const px = (v.x * ARROW_DEPTH) / -v.z;
+      const py = (v.y * ARROW_DEPTH) / -v.z;
+      x0 = Math.min(x0, px); x1 = Math.max(x1, px);
+      y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+    }
+    return this.ax >= x0 - ARROW_CLEAR && this.ax <= x1 + ARROW_CLEAR &&
+      this.ay >= y0 - ARROW_CLEAR && this.ay <= y1 + ARROW_CLEAR;
   }
 
   private pin(o: SceneObject, p: vec3, r: quat): void {

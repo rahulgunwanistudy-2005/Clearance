@@ -62,7 +62,7 @@ describe("headless C2: bands under the feet", () => {
     e.step(stand(0, 600), DT);
     console.log("C2 at 10 m:", e.frame.here.band, "mTip", e.frame.here.mTip.toFixed(1), "-", e.frame.prompt);
     expect(e.frame.here.band).toBe("GREEN");
-    expect(sp(e.frame.prompt)).toMatch(/^8 m \(26 ft\) ladder\. Clear of the 10 ft rule by \d+\.\d m \(\d+ ft\) \(\+\/-\d+\.\d m, \d+ ft\)$/);
+    expect(sp(e.frame.prompt)).toMatch(/^8 m \(26 ft\) ladder\. Clear of the 10 ft rule by \d+\.\d m \(\d+ ft\) \(\+\/-\d+\.\d m, \d+ ft, already counted\)$/);
   });
   it("after measuring, a stray pinch's message lasts 4 s, then the red line comes back", () => {
     const e = ready(REAL());

@@ -50,6 +50,8 @@ export class ClearanceController extends BaseScriptComponent {
   private readonly pose: Pose = { pos: v3(), rot: { x: 0, y: 0, z: 0, w: 1 } };
   private pos = new vec3(0, 0, 0);
   private rot = quat.quatIdentity();
+  private peakMs = 0;
+  private readonly covers = (pts: vec3[]): boolean => this.head.covers(pts);
 
   onAwake(): void {
     this.createEvent("OnStartEvent").bind(() => this.begin());
@@ -151,14 +153,26 @@ export class ClearanceController extends BaseScriptComponent {
     p.rot.w = this.rot.w;
   }
 
+  /** Longest frame update since resetPeakMs(), whole ms (Date.now). Read by the PERF scenario. */
+  get peakUpdateMs(): number {
+    return this.peakMs;
+  }
+  resetPeakMs(): void {
+    this.peakMs = 0;
+  }
+
   private tick(): void {
+    const t0 = Date.now();
     const dt = getDeltaTime();
     this.readPose();
     if (this.pinches.update(getTime())) this.pinchNow();
     const f = this.engine.step(this.pose, dt);
     this.world.render(f, dt, this.pos, this.head.topAngle);
     this.head.render(f, this.pos, this.rot, dt, this.pinches.aimedUi);
+    this.world.yieldToArrow(this.covers);
     this.tip.render(f, dt);
     this.sound.render(f);
+    const ms = Date.now() - t0;
+    if (ms > this.peakMs) this.peakMs = ms;
   }
 }

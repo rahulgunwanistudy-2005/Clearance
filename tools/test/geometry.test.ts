@@ -149,7 +149,7 @@ describe("vectors and units", () => {
     expect(sp(readyLine(800, "RED", true, 210, 0, 0))).toBe(
       "8 m (26 ft) ladder. Red. Move 2.1 m (7 ft) from the line. Call your utility.");
     expect(sp(readyLine(800, "GREEN", true, 0, 59, 68.4))).toBe(
-      "8 m (26 ft) ladder. Clear of the 10 ft rule by 0.5 m (1 ft) (+/-0.7 m, 3 ft)");
+      "8 m (26 ft) ladder. Clear of the 10 ft rule by 0.5 m (1 ft) (+/-0.7 m, 3 ft, already counted)");
     expect(sp(readyLine(1000, "AMBER", true, 290, 0, 0))).toBe(
       "10 m (33 ft) ladder. Amber. A tip from here reaches the sleeve. Move 2.9 m (10 ft) from the line.");
   });

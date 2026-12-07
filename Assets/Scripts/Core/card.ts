@@ -33,8 +33,10 @@ export function readyLine(
     return `${ladder} Amber. A tip from here reaches the sleeve. Move ${move} from the line.${past}`;
   }
   if (!measured) return `${ladder} Not measured past the poles.`;
+  // The margin is measured past a sleeve that already holds 2 sigma (D16), so the +/- is not to
+  // be taken off it again. The card says so, or a +/- larger than the margin reads as a maybe.
   return `${ladder} Clear of the 10${NB}ft rule by ${metresDown(clearCm)}${NB}m (${feetDown(clearCm)}${NB}ft) ` +
-    `(+/-${metresUp(errCm)}${NB}m, ${feetUp(errCm)}${NB}ft)`;
+    `(+/-${metresUp(errCm)}${NB}m, ${feetUp(errCm)}${NB}ft, already counted)`;
 }
 
 /** At most two buttons at a time. "More" swaps the pair. */
